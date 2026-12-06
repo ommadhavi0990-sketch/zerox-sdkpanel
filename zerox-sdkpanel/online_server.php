@@ -146,7 +146,7 @@ if ($current_user !== 'RIYAZOWNER') {
                 <i class="fas fa-arrow-left"></i> Back to Dashboard
             </a>
         </div>
-    <script src="assets/zx-theme.js?v=2"></script>
+    <script src="assets/zx-theme.js?v=3"></script>
 </body>
     </html>
     <?php

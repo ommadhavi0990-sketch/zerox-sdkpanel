@@ -923,6 +923,6 @@ window.onload = function() {
 };
 </script>
 
-<script src="assets/zx-theme.js?v=2"></script>
+<script src="assets/zx-theme.js?v=3"></script>
 </body>
 </html>

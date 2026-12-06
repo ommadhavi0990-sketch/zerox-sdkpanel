@@ -81,3 +81,94 @@ input:checked~.checkmark{background:var(--a)!important}
 #zx-sw button.on{border-color:#fff;box-shadow:0 0 12px #fff!important}
 @media(max-width:480px){:is(.login-card,.register-card){padding:26px 20px 20px!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* =====================================================================
+   ZEROX v3 - FULL OVERHAUL LAYER  (cyber-HUD look, replaces old UI)
+   ===================================================================== */
+:root{--zx-r1:30px 8px 30px 8px;--zx-r2:14px 4px 14px 4px}
+html{scroll-behavior:smooth}
+body{letter-spacing:.015em;font-size:16.5px}
+/* scanlines + vignette over the whole app */
+html body{position:relative}
+#zx-scan{position:fixed;inset:0;z-index:99990;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0,rgba(255,255,255,.028) 1px,transparent 1px,transparent 3px);mix-blend-mode:overlay}
+#zx-vig{position:fixed;inset:0;z-index:99989;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#zx-bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:100000;background:linear-gradient(90deg,var(--b),var(--a),var(--c));box-shadow:0 0 16px var(--a);transition:width .5s ease,opacity .4s}
+#zx-glow{position:fixed;width:520px;height:520px;left:-260px;top:-260px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(var(--rgb),.22),transparent 65%);transition:transform .12s linear;will-change:transform}
+/* ---------- PANELS: asymmetric HUD cards with neon top edge ---------- */
+.glass,.glass-card,.kpi,.card,.modal-content,.usage-modal,.settings-card,.form-card,.edit-card,.package-box,.stat-card,.status-card,.license-card,.table-container,.success-card,.warning-banner{
+  border-radius:var(--zx-r1)!important;position:relative;
+  box-shadow:0 14px 50px rgba(0,0,0,.65),0 0 34px rgba(var(--rgb),.22),inset 0 3px 0 var(--a),inset 0 1px 0 rgba(255,255,255,.1)!important;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.license-card,.stat-card,.kpi,.package-box{overflow:hidden}
+.license-card::before,.stat-card::before,.kpi::before{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),transparent);transform:skewX(-20deg);transition:left .8s;pointer-events:none}
+.license-card:hover::before,.stat-card:hover::before,.kpi:hover::before{left:130%}
+.license-card:hover,.stat-card:hover,.package-box:hover{transform:translateY(-6px);box-shadow:0 22px 60px rgba(0,0,0,.7),0 0 56px rgba(var(--rgb),.5),inset 0 3px 0 var(--c),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.license-card{background:linear-gradient(160deg,rgba(26,10,44,.86),rgba(8,3,16,.92))!important;border:1px solid rgba(var(--rgb),.4)!important}
+html[data-zx=blue] .license-card{background:linear-gradient(160deg,rgba(6,20,46,.88),rgba(2,8,22,.93))!important}
+html[data-zx=fire] .license-card{background:linear-gradient(160deg,rgba(44,13,4,.88),rgba(14,4,2,.93))!important}
+.status-blocked{border-color:rgba(255,60,90,.7)!important;box-shadow:0 14px 50px rgba(0,0,0,.65),0 0 40px rgba(255,40,70,.35),inset 0 3px 0 #ff2f55!important}
+/* ---------- SIDEBAR: neon command rail ---------- */
+#sidebar,aside,.sidebar{border-radius:30px 0 0 30px!important;border-right:0!important;border-left:2px solid var(--a)!important;box-shadow:-24px 0 80px rgba(0,0,0,.75),-6px 0 40px rgba(var(--rgb),.4)!important}
+.sidebar-btn{position:relative;overflow:hidden;font-family:'Orbitron',sans-serif!important;font-size:.78rem!important;letter-spacing:.14em;text-transform:uppercase;border-radius:var(--zx-r2)!important;background:linear-gradient(100deg,rgba(var(--rgb),.14),rgba(0,0,0,.35))!important;padding-left:20px!important;text-align:left!important;box-shadow:inset 3px 0 0 var(--a)!important}
+.sidebar-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18),transparent 70%);transform:translateX(-120%);transition:transform .55s}
+.sidebar-btn:hover::after{transform:translateX(120%)}
+.sidebar-btn:hover{transform:translateX(6px) scale(1.02)!important;box-shadow:inset 3px 0 0 var(--c),0 0 26px rgba(var(--rgb),.7)!important}
+.sidebar-logo,.vip-icon-box{box-shadow:0 0 46px rgba(var(--rgb),.85)!important;border-radius:50%!important;animation:zxfloat 4s ease-in-out infinite}
+/* ---------- TOP HEADERS ---------- */
+header,#navbar,.navbar,.topbar{border-radius:0 0 28px 28px!important;border-bottom:2px solid var(--a)!important;box-shadow:0 10px 44px rgba(0,0,0,.6),0 6px 30px rgba(var(--rgb),.35)!important}
+/* ---------- HEADINGS ---------- */
+h1,h2,h3,h4,h5,.section-title,.control-title,.settings-title,.rgb-heading,.rgb-title{font-family:'Orbitron',sans-serif!important;letter-spacing:.08em}
+.rgb-heading,.settings-title,.control-title{background:linear-gradient(90deg,#fff,var(--a),var(--b),#fff)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;animation:zxshine 6s linear infinite!important}
+.section-title::after,.rgb-title::after{content:"";display:block;width:84px;height:3px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,var(--a),transparent);box-shadow:0 0 12px var(--a)}
+.rgb-title.text-center::after,.text-center>.rgb-title::after,.login-title::after{margin-left:auto;margin-right:auto}
+/* ---------- BUTTONS ---------- */
+.btn,button,.btn-ios,.btn-save,.btn-toggle{border-radius:var(--zx-r2)!important;font-family:'Orbitron',sans-serif;letter-spacing:.09em;font-size:.82rem;position:relative;overflow:hidden;transition:transform .2s,box-shadow .25s,filter .2s}
+.btn-primary,.btn-ios,.btn-save,button[type=submit],input[type=submit],.btn-success{background:linear-gradient(120deg,var(--b),var(--a),var(--b))!important;background-size:220% 100%!important;border:0!important;color:#fff!important;box-shadow:0 0 26px rgba(var(--rgb),.55),inset 0 1px 0 rgba(255,255,255,.35)!important;animation:zxbtn 4s linear infinite}
+@keyframes zxbtn{to{background-position:220% 0}}
+.btn:hover,.btn-ios:hover,.btn-save:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.15)}
+.btn:active,button:active{transform:scale(.96)}
+.btn-danger{background:linear-gradient(120deg,#ff1f4d,#ff6a3a)!important;border:0!important;box-shadow:0 0 24px rgba(255,40,70,.55)!important;color:#fff!important}
+.btn-secondary,.btn-outline-light,.btn-outline-secondary{background:rgba(var(--rgb),.14)!important;border:1px solid rgba(var(--rgb),.55)!important;color:#fff!important}
+.btn-warning{background:linear-gradient(120deg,#ffb020,#ff7a1a)!important;border:0!important;color:#000!important}
+.zx-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:zxrip .65s ease-out forwards;pointer-events:none}
+@keyframes zxrip{to{transform:scale(3.2);opacity:0}}
+/* ---------- INPUTS ---------- */
+input,select,textarea,.form-control,.form-select,.premium-select{border-radius:var(--zx-r2)!important;background:rgba(0,0,0,.55)!important;border:1px solid rgba(var(--rgb),.45)!important;border-bottom:2px solid var(--a)!important;color:#fff!important;transition:box-shadow .25s,transform .2s}
+input:focus,select:focus,textarea:focus,.form-control:focus,.form-select:focus{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(var(--rgb),.28),0 0 30px rgba(var(--rgb),.5)!important}
+select option{background:#0b0614;color:#fff}
+.form-label,label{color:rgba(255,255,255,.82)!important;letter-spacing:.1em;font-size:.88rem;text-transform:uppercase}
+/* ---------- TABLES ---------- */
+.table-container{padding:6px!important;overflow:auto}
+table{border-collapse:separate!important;border-spacing:0 8px!important;width:100%;background:transparent!important;color:#fff!important}
+table th{font-family:'Orbitron',sans-serif;font-size:.72rem!important;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(100deg,rgba(var(--rgb),.4),rgba(var(--rgb),.12))!important;border:0!important;padding:14px 12px!important}
+table th:first-child{border-radius:14px 0 0 14px}table th:last-child{border-radius:0 14px 14px 0}
+table td{background:rgba(255,255,255,.04)!important;border:0!important;padding:13px 12px!important;color:#fff!important;vertical-align:middle}
+table td:first-child{border-radius:14px 0 0 14px;box-shadow:inset 3px 0 0 var(--a)}table td:last-child{border-radius:0 14px 14px 0}
+tbody tr{transition:transform .2s}tbody tr:hover{transform:scale(1.008)}
+tbody tr:hover td{background:rgba(var(--rgb),.16)!important}
+/* ---------- BADGES / PILLS ---------- */
+.status-badge,.status-badge-small,.role-badge,.badge,.user-badge,.admin-badge{border-radius:30px!important;font-family:'Orbitron',sans-serif;font-size:.7rem!important;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px!important;border:1px solid rgba(var(--rgb),.6)!important;background:rgba(var(--rgb),.2)!important;color:#fff!important;box-shadow:0 0 16px rgba(var(--rgb),.35)}
+.status-badge.status-active,.status-badge-small.active,.bg-success{background:rgba(0,255,150,.16)!important;border-color:rgba(0,255,150,.65)!important;color:#7dffc8!important;box-shadow:0 0 18px rgba(0,255,150,.4)}
+.status-badge.status-blocked,.status-badge-small.blocked,.bg-danger{background:rgba(255,40,80,.18)!important;border-color:rgba(255,60,90,.7)!important;color:#ff9ab0!important}
+.text-success{color:#5dffb0!important}.text-danger{color:#ff6b88!important}.text-warning{color:#ffc84a!important}.text-info{color:#5fe0ff!important}.text-muted{color:rgba(255,255,255,.55)!important}
+/* ---------- KPI / STATS ---------- */
+.kpi-value,.stat-value{font-family:'Orbitron',sans-serif!important;font-size:2.1rem!important;text-shadow:0 0 22px rgba(var(--rgb),.9)}
+.stat-icon{filter:drop-shadow(0 0 12px var(--a))}
+.license-key,.masked-key,code,.key-text{font-family:'Courier New',monospace!important;letter-spacing:.12em;color:var(--c)!important;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:8px;border:1px dashed rgba(var(--rgb),.5)}
+.license-divider,hr{border:0!important;height:1px!important;background:linear-gradient(90deg,transparent,var(--a),transparent)!important;opacity:.7}
+/* ---------- MODALS / ALERTS ---------- */
+.modal-backdrop.show{opacity:.78;backdrop-filter:blur(8px)}
+.modal-header,.modal-footer{border-color:rgba(var(--rgb),.3)!important}
+.alert{border-radius:var(--zx-r2)!important;border:1px solid rgba(var(--rgb),.5)!important;background:rgba(var(--rgb),.14)!important;color:#fff!important}
+.status-option{border-radius:var(--zx-r2)!important}
+.status-option.selected,.toggle-option.active{box-shadow:0 0 30px rgba(var(--rgb),.8)!important;border-color:var(--a)!important}
+/* ---------- ENTRANCE ANIMATION ---------- */
+.main>*,.main-content>*,.container>*{animation:zxin .7s cubic-bezier(.2,.8,.2,1) both}
+.main>*:nth-child(2){animation-delay:.08s}.main>*:nth-child(3){animation-delay:.16s}.main>*:nth-child(4){animation-delay:.24s}.main>*:nth-child(5){animation-delay:.32s}
+@keyframes zxin{from{opacity:0;transform:translateY(26px)}}
+.license-grid>*,.row>[class*=col]{animation:zxin .6s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:640px){body{font-size:15.5px}.kpi-value,.stat-value{font-size:1.7rem!important}table th,table td{padding:10px 8px!important}}
+
+/* keep tiny utility buttons intact */
+#zx-sw button{border-radius:50%!important;animation:none!important;font-size:0!important}
+.btn-close,.hamburger,.menu-btn,.toggle-password,.toggle-visibility{animation:none!important;box-shadow:none!important;font-family:inherit}

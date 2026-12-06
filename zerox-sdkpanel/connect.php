@@ -1,403 +1,269 @@
 <?php
-// connect.php - Handles activation and controller requests
+// =====================================================================
+// connect.php - ZEROX SDK PANEL : Android SDK (nk.java) API endpoint
+//   * POST (or GET with user_key / key / act)  -> PURE JSON only
+//   * Plain browser GET with no params          -> welcome page (HTML)
+// =====================================================================
 
-// ========== EARLY EXIT FOR NON-POST / NO MODE ==========
-// If it's a GET request or mode is empty → show welcome page immediately (no DB needed)
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['mode'])) {
-    showWelcomePage();
+$zx_is_api = ($_SERVER['REQUEST_METHOD'] === 'POST')
+    || isset($_GET['user_key']) || isset($_GET['key']) || isset($_GET['act']);
+
+if (!$zx_is_api) {
+    zx_welcome_page();
     exit;
 }
 
-// At this point we have a POST request with a mode → include database
-require_once 'conn.php';
+// ---------- API MODE: nothing except JSON may ever leave this script ----------
+define('ZX_API', 1);
+ob_start();                                   // swallow any stray output / notices
+@ini_set('display_errors', '0');
+@ini_set('html_errors', '0');
+error_reporting(0);
+date_default_timezone_set('Asia/Kolkata');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('X-Content-Type-Options: nosniff');
+set_error_handler(function () { return true; });
 
-header('Content-Type: application/json');
-
-// ========== GET OWNER CONTACT FROM SETTINGS ==========
-$ownerContact = '@ONExZEROXX'; // default fallback
-if (isset($conn) && $conn) {
-    $ownerRes = $conn->query("SELECT setting_value FROM server_settings WHERE setting_key='owner_contact'");
-    if ($ownerRes && $row = $ownerRes->fetch_assoc()) {
-        $ownerContact = $row['setting_value'];
+function zx_out(array $data)
+{
+    while (ob_get_level() > 0) { ob_end_clean(); }
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=utf-8');
     }
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
 }
 
-// ========== READ INPUT ==========
-$mode = $_POST['mode'];
+function zx_err($reason, $mode = 'online')
+{
+    zx_out(['status' => 'error', 'server_mode' => $mode, 'reason' => $reason]);
+}
 
-// ========== ACTIVATION MODE ==========
-if ($mode === 'activate') {
-    $user_key    = $_POST['user_key'] ?? '';
-    $package_name = $_POST['package_name'] ?? '';
-    $app_name    = $_POST['app_name'] ?? '';
-    $device_id   = $_POST['device_id'] ?? '';
-
-    if (empty($user_key) || empty($package_name)) {
-        echo json_encode([
-            "status" => "fail",
-            "message" => "Missing user_key or package_name. Contact $ownerContact for support."
-        ]);
-        exit;
+// any fatal error -> still valid JSON
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        zx_err('Server error. Try again later.');
     }
+});
 
-    // Look up license
-    $stmt = $conn->prepare(
-        "SELECT id, expiry_date, daemon, hide_root, hide_xposed, force_logout, controller_interval, toast_message 
-         FROM licenses 
-         WHERE license_key = ? AND package_name = ? AND status = 1"
-    );
-    $stmt->bind_param("ss", $user_key, $package_name);
-    $stmt->execute();
-    $res = $stmt->get_result();
+require_once __DIR__ . '/conn.php';
+if (!isset($conn) || !$conn) {
+    zx_err('Database connection failed');
+}
 
-    if ($row = $res->fetch_assoc()) {
-        $license_id = $row['id'];
-        $expiry = strtotime($row['expiry_date']);
-        $now = time();
+// ---------- read input (form-urlencoded / query / raw JSON) ----------
+$in = array_merge($_GET, $_POST);
+if (empty($_POST)) {
+    $rawBody = file_get_contents('php://input');
+    if ($rawBody !== '' && $rawBody !== false) {
+        $j = json_decode($rawBody, true);
+        if (is_array($j)) { $in = array_merge($in, $j); }
+    }
+}
+$user_key     = trim((string)($in['user_key'] ?? $in['key'] ?? ''));
+$package_name = trim((string)($in['package_name'] ?? ''));
+$app_name     = trim((string)($in['app_name'] ?? ''));
+$device_id    = trim((string)($in['device_id'] ?? ''));
+$sdk_version  = trim((string)($in['sdk_version'] ?? ''));
+$ip           = $_SERVER['HTTP_CF_CONNECTING_IP']
+    ?? (isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]) : ($_SERVER['REMOTE_ADDR'] ?? ''));
 
-        // Check if expired
-        if ($expiry < $now) {
-            echo json_encode([
-                "status" => "fail",
-                "message" => "License expired on {$row['expiry_date']}. Contact $ownerContact for renewal."
-            ]);
-            exit;
+// ---------- 1) SERVER MODE (server_settings) ----------
+$serverMode = 'online';
+$maintMsg   = '';
+$res = $conn->query("SELECT setting_key, setting_value FROM server_settings WHERE setting_key IN ('server_status','server_mode','maintenance_message')");
+if ($res) {
+    $vals = [];
+    while ($r = $res->fetch_assoc()) { $vals[$r['setting_key']] = $r['setting_value']; }
+    $m = strtolower(trim($vals['server_status'] ?? ($vals['server_mode'] ?? 'online')));
+    if ($m === 'offline' || $m === 'maintenance') { $serverMode = $m; }
+    $maintMsg = trim((string)($vals['maintenance_message'] ?? ''));
+}
+if ($serverMode !== 'online') {
+    zx_out([
+        'status'      => 'error',
+        'server_mode' => $serverMode,
+        'message'     => $maintMsg !== '' ? $maintMsg : 'Server is under maintenance. Try again later.'
+    ]);
+}
+
+// ---------- 2) basic input ----------
+if ($user_key === '') {
+    zx_err('License key missing');
+}
+
+// which optional columns does this panel's licenses table have?
+$cols = [];
+$cr = $conn->query('SHOW COLUMNS FROM licenses');
+if ($cr) { while ($c = $cr->fetch_assoc()) { $cols[strtolower($c['Field'])] = true; } }
+
+// ---------- 3) license lookup ----------
+$stmt = $conn->prepare('SELECT * FROM licenses WHERE license_key = ? LIMIT 1');
+if (!$stmt) { zx_err('Server error. Try again later.'); }
+$stmt->bind_param('s', $user_key);
+$stmt->execute();
+$lr  = $stmt->get_result();
+$lic = $lr ? $lr->fetch_assoc() : null;
+$stmt->close();
+if (!$lic) {
+    zx_err('Invalid or expired license key');
+}
+
+// ---------- 4) license checks ----------
+if ((int)($lic['blocked_by_server'] ?? 0) === 1 || (int)($lic['force_logout'] ?? 0) === 1) {
+    zx_err('License blocked by admin');
+}
+if ((int)($lic['status'] ?? 0) !== 1) {
+    zx_err('Invalid or expired license key');
+}
+
+$expiryOut = '';
+$expRaw = trim((string)($lic['expiry_date'] ?? ''));
+if ($expRaw !== '' && strpos($expRaw, '0000-00-00') !== 0) {
+    $ts = strtotime($expRaw);
+    if ($ts === false) { zx_err('Invalid or expired license key'); }
+    if ($ts < time())  { zx_err('Invalid or expired license key'); }
+    $expiryOut = date('Y-m-d H:i:s', $ts);          // exact YYYY-MM-DD HH:mm:ss
+}
+
+$licPkg = trim((string)($lic['package_name'] ?? ''));
+if ($licPkg !== '' && $licPkg !== $package_name) {
+    zx_err('This key is not valid for this app (wrong package)');
+}
+
+// per-package block set from manage_packages.php
+$licId = (int)$lic['id'];
+$pk = $conn->prepare('SELECT id FROM activated_packages WHERE license_id = ? AND package_name = ? AND device_id = ? AND is_allowed = 0 LIMIT 1');
+if ($pk) {
+    $pk->bind_param('iss', $licId, $package_name, $device_id);
+    $pk->execute();
+    $pr = $pk->get_result();
+    if ($pr && $pr->fetch_assoc()) { zx_err('This package is blocked for your key'); }
+    $pk->close();
+}
+
+// ---------- 5) device check + upsert (devices) ----------
+if ($device_id !== '') {
+    $dv = $conn->prepare('SELECT id, status, package_name FROM devices WHERE device_id = ? AND package_name = ? LIMIT 1');
+    $devRow = null;
+    if ($dv) {
+        $dv->bind_param('ss', $device_id, $package_name);
+        $dv->execute();
+        $dr = $dv->get_result();
+        $devRow = $dr ? $dr->fetch_assoc() : null;
+        $dv->close();
+    }
+    if (!$devRow) {   // table has UNIQUE(device_id) -> look it up by device only
+        $dv = $conn->prepare('SELECT id, status, package_name FROM devices WHERE device_id = ? LIMIT 1');
+        if ($dv) {
+            $dv->bind_param('s', $device_id);
+            $dv->execute();
+            $dr = $dv->get_result();
+            $devRow = $dr ? $dr->fetch_assoc() : null;
+            $dv->close();
         }
-
-        // Record/update device in `devices` table
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        $deviceStmt = $conn->prepare(
-            "INSERT INTO devices (device_id, package_name, license_key, ip_address, status, last_seen, connected_at) 
-             VALUES (?, ?, ?, ?, 'connected', NOW(), NOW())
-             ON DUPLICATE KEY UPDATE 
-                ip_address = VALUES(ip_address),
-                status = 'connected',
-                last_seen = NOW(),
-                connected_at = IF(status = 'disconnected', NOW(), connected_at)"
-        );
-        $deviceStmt->bind_param("ssss", $device_id, $package_name, $user_key, $ip);
-        $deviceStmt->execute();
-        $deviceStmt->close();
-
-        // Update `activated_packages` (optional – track usage)
-        $pkgStmt = $conn->prepare(
-            "INSERT INTO activated_packages (license_id, package_name, device_id, ip_address, usage_count, last_used) 
-             VALUES (?, ?, ?, ?, 1, NOW())
-             ON DUPLICATE KEY UPDATE 
-                usage_count = usage_count + 1,
-                last_used = NOW()"
-        );
-        $pkgStmt->bind_param("isss", $license_id, $package_name, $device_id, $ip);
-        $pkgStmt->execute();
-        $pkgStmt->close();
-
-        // Return activation success with controller flags
-        echo json_encode([
-            "status"       => "success",
-            "message"      => "Activation successful",
-            "expiry"       => $row['expiry_date'],
-            "activated"    => 1,
-            "daemon"       => (int)$row['daemon'],
-            "hide_root"    => (int)$row['hide_root'],
-            "hide_xposed"  => (int)$row['hide_xposed'],
-            "force_logout" => (int)$row['force_logout'],
-            "interval"     => (int)$row['controller_interval'],
-            "toast"        => $row['toast_message']
-        ]);
-    } else {
-        echo json_encode([
-            "status"  => "fail",
-            "message" => "Invalid license key or package name. Contact $ownerContact for assistance."
-        ]);
+    }
+    if ($devRow && strtolower((string)$devRow['status']) === 'blocked') {
+        zx_err('Your device is blocked');
     }
 
-    $stmt->close();
-    $conn->close();
-    exit;
-}
-
-// ========== CONTROLLER MODE ==========
-if ($mode === 'controller') {
-    $package_name = $_POST['package_name'] ?? '';
-    $device_id    = $_POST['device_id'] ?? '';
-
-    if (empty($package_name) || empty($device_id)) {
-        echo json_encode([
-            "status"  => "fail",
-            "message" => "Missing package_name or device_id. Contact $ownerContact for support."
-        ]);
-        exit;
-    }
-
-    // Find device and join with license to get flags
-    $stmt = $conn->prepare(
-        "SELECT l.license_key, l.expiry_date, l.daemon, l.hide_root, l.hide_xposed, 
-                l.force_logout, l.controller_interval, l.toast_message,
-                l.blocked_by_server, d.status as device_status
-         FROM devices d
-         JOIN licenses l ON l.license_key = d.license_key
-         WHERE d.package_name = ? AND d.device_id = ?"
-    );
-    $stmt->bind_param("ss", $package_name, $device_id);
-    $stmt->execute();
-    $res = $stmt->get_result();
-
-    if ($row = $res->fetch_assoc()) {
-        // Check if license expired
-        $expiry = strtotime($row['expiry_date']);
-        $now = time();
-        $activated = ($expiry > $now && $row['device_status'] == 'connected') ? 1 : 0;
-
-        // Check if blocked by server
-        $force_logout = ($row['blocked_by_server'] == 1 || $row['force_logout'] == 1) ? 1 : 0;
-
-        // Update last_seen
-        $update = $conn->prepare("UPDATE devices SET last_seen = NOW() WHERE device_id = ?");
-        $update->bind_param("s", $device_id);
-        $update->execute();
-        $update->close();
-
-        // If expired, we still return success but with activated=0, and a message
-        $message = "Controller update";
-        if (!$activated) {
-            $message = "License expired on {$row['expiry_date']}. Contact $ownerContact for renewal.";
+    if ($devRow) {
+        $up = $conn->prepare("UPDATE devices SET package_name = ?, license_key = ?, ip_address = ?,
+            connected_at = IF(status <> 'connected' OR connected_at IS NULL, NOW(), connected_at),
+            status = 'connected', last_seen = NOW() WHERE id = ?");
+        if ($up) {
+            $did = (int)$devRow['id'];
+            $up->bind_param('sssi', $package_name, $user_key, $ip, $did);
+            $up->execute();
+            $up->close();
         }
-
-        echo json_encode([
-            "status"       => "success",
-            "message"      => $message,
-            "activated"    => $activated,
-            "daemon"       => (int)$row['daemon'],
-            "hide_root"    => (int)$row['hide_root'],
-            "hide_xposed"  => (int)$row['hide_xposed'],
-            "force_logout" => $force_logout,
-            "interval"     => (int)$row['controller_interval'],
-            "toast"        => $row['toast_message']
-        ]);
     } else {
-        // No device/license found
-        echo json_encode([
-            "status"       => "fail",
-            "message"      => "No active license for this device. Contact $ownerContact for help.",
-            "activated"    => 0,
-            "force_logout" => 1
-        ]);
+        $ins = $conn->prepare("INSERT INTO devices (device_id, package_name, license_key, ip_address, status, last_seen, connected_at)
+            VALUES (?, ?, ?, ?, 'connected', NOW(), NOW())");
+        if ($ins) {
+            $ins->bind_param('ssss', $device_id, $package_name, $user_key, $ip);
+            $ins->execute();
+            $ins->close();
+        }
     }
 
-    $stmt->close();
-    $conn->close();
-    exit;
+    // usage tracking (activated_packages) - never allowed to break the response
+    $ap = $conn->prepare('SELECT id FROM activated_packages WHERE license_id = ? AND package_name = ? AND device_id = ? LIMIT 1');
+    if ($ap) {
+        $ap->bind_param('iss', $licId, $package_name, $device_id);
+        $ap->execute();
+        $ar = $ap->get_result();
+        $apRow = $ar ? $ar->fetch_assoc() : null;
+        $ap->close();
+        if ($apRow) {
+            $au = $conn->prepare('UPDATE activated_packages SET usage_count = usage_count + 1, last_used = NOW(), ip_address = ? WHERE id = ?');
+            if ($au) { $aid = (int)$apRow['id']; $au->bind_param('si', $ip, $aid); $au->execute(); $au->close(); }
+        } else {
+            $ai = $conn->prepare('INSERT INTO activated_packages (license_id, package_name, device_id, ip_address, usage_count, last_used) VALUES (?, ?, ?, ?, 1, NOW())');
+            if ($ai) { $ai->bind_param('isss', $licId, $package_name, $device_id, $ip); $ai->execute(); $ai->close(); }
+        }
+    }
 }
 
-// Unknown mode
-echo json_encode([
-    "status" => "fail",
-    "message" => "Invalid mode. Contact $ownerContact for support."
+// ---------- 6) SUCCESS ----------
+$toggleExpiry = isset($cols['toggle_expiry']) ? (int)$lic['toggle_expiry'] : ($expiryOut !== '' ? 1 : 0);
+$feature1     = isset($cols['feature1']) ? (int)$lic['feature1'] : 1;
+$feature2     = isset($cols['feature2']) ? (int)$lic['feature2'] : 1;
+
+zx_out([
+    'status'        => 'success',
+    'server_mode'   => 'online',
+    'message'       => 'Sdk Activated Successfully',
+    'expiry'        => $expiryOut,
+    'toggle_expiry' => $toggleExpiry,
+    'feature1'      => $feature1,
+    'feature2'      => $feature2
 ]);
-$conn->close();
 
-// ========== FUNCTION TO SHOW WELCOME PAGE ==========
-function showWelcomePage() {
+// =====================================================================
+// Welcome page (browser only)
+// =====================================================================
+function zx_welcome_page()
+{
     header('Content-Type: text/html; charset=UTF-8');
     ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZEROX SDK PANEL</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, #0b0b1a 0%, #1a1a2e 100%);
-            color: #e0e0e0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        .blob {
-            position: absolute;
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(255,69,99,0.15) 0%, transparent 70%);
-            border-radius: 50%;
-            filter: blur(60px);
-            z-index: 0;
-            animation: float 20s infinite alternate;
-        }
-        .blob1 { top: -200px; left: -200px; }
-        .blob2 { bottom: -200px; right: -200px; background: radial-gradient(circle, rgba(255,44,119,0.15) 0%, transparent 70%); animation-duration: 25s; }
-
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(100px, 100px) scale(1.2); }
-        }
-
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            z-index: 1;
-            position: relative;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-        .header h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #FF4563, #FF2C77);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 0.5rem;
-            animation: fadeInDown 1s ease;
-        }
-        .header p {
-            font-size: 1.2rem;
-            color: #b0b0b0;
-            max-width: 600px;
-            margin: 0 auto;
-            animation: fadeInUp 1s ease 0.2s both;
-        }
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 69, 99, 0.2);
-            border-radius: 24px;
-            padding: 2rem 1.5rem;
-            text-align: center;
-            transition: all 0.3s ease;
-            cursor: default;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-        }
-        .card:hover {
-            transform: translateY(-10px);
-            border-color: #FF4563;
-            box-shadow: 0 15px 40px rgba(255, 69, 99, 0.2);
-        }
-        .card i {
-            font-size: 3rem;
-            background: linear-gradient(135deg, #FF4563, #FF2C77);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
-        }
-        .card h2 {
-            font-size: 1.8rem;
-            color: #fff;
-            margin-bottom: 0.75rem;
-        }
-        .card p {
-            color: #b0b0b0;
-            line-height: 1.6;
-            font-size: 1rem;
-        }
-
-        .cta {
-            text-align: center;
-            margin-top: 2rem;
-        }
-        .btn {
-            display: inline-block;
-            background: linear-gradient(135deg, #FF4563, #FF2C77);
-            color: white;
-            padding: 1rem 3rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            box-shadow: 0 10px 30px -5px rgba(255, 69, 99, 0.4);
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-        .btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 15px 40px -5px rgba(255, 69, 99, 0.6);
-        }
-
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 768px) {
-            .header h1 { font-size: 2.5rem; }
-            .features { grid-template-columns: 1fr; }
-            .card { padding: 1.5rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEROX SDK PANEL</title>
+<?php include __DIR__ . '/zx_head.php'; ?>
+<style>
+.zw{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 16px;gap:30px;text-align:center}
+.zw-logo{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 60px rgba(var(--rgb),.8);animation:zxfloat 4s ease-in-out infinite}
+.zw h1{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,7vw,3.8rem);letter-spacing:.12em;margin:0;background:linear-gradient(90deg,#fff,var(--a),var(--b),#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zxshine 6s linear infinite}
+.zw p{color:rgba(255,255,255,.7);letter-spacing:.16em;margin:6px 0 0;font-size:1.1rem}
+.zw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;width:min(980px,100%)}
+.zw-card{padding:26px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(24,10,40,.8),rgba(8,3,16,.88));border:1px solid rgba(var(--rgb),.4);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 28px rgba(var(--rgb),.22);backdrop-filter:blur(16px);transition:.25s}
+.zw-card:hover{transform:translateY(-8px);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 46px rgba(var(--rgb),.55)}
+.zw-card b{display:block;font-family:'Orbitron',sans-serif;font-size:1rem;letter-spacing:.08em;color:var(--a);margin-bottom:8px}
+.zw-card span{color:rgba(255,255,255,.72);font-size:1rem}
+.zw-btn{display:inline-block;padding:15px 44px;border-radius:40px;color:#fff;text-decoration:none;font-family:'Orbitron',sans-serif;letter-spacing:.16em;background:linear-gradient(120deg,var(--b),var(--a));box-shadow:0 0 30px rgba(var(--rgb),.6);transition:.2s}
+.zw-btn:hover{transform:translateY(-3px);box-shadow:0 0 50px rgba(var(--rgb),.95);color:#fff}
+</style>
 </head>
 <body>
-    <div class="blob blob1"></div>
-    <div class="blob blob2"></div>
-
-    <div class="container">
-        <div class="header">
-            <h1>ZEROX SDK PANEL</h1>
-            <p>Experience Gaming at a Whole New Level</p>
-        </div>
-
-        <div class="features">
-            <div class="card">
-                <i class="fas fa-gamepad"></i>
-                <h2>Premium Mods</h2>
-                <p>Access exclusive gaming modifications with enhanced features.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-shield-alt"></i>
-                <h2>Anti-Ban</h2>
-                <p>Advanced protection system to keep your account safe.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-rocket"></i>
-                <h2>Performance</h2>
-                <p>Optimized for smooth gameplay without any lag.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-bolt"></i>
-                <h2>Quick Updates</h2>
-                <p>Regular updates with new features and improvements.</p>
-            </div>
-        </div>
-
-        <div class="cta">
-            <a href="#" class="btn">Get Started</a>
-        </div>
-    </div>
+<div class="zw">
+  <img class="zw-logo" src="assets/zerox-logo.png" alt="ZEROX">
+  <div><h1>ZEROX SDK PANEL</h1><p>SECURE &bull; FAST &bull; PREMIUM</p></div>
+  <div class="zw-grid">
+    <div class="zw-card"><b>PREMIUM MODS</b><span>Exclusive features with instant license activation.</span></div>
+    <div class="zw-card"><b>ANTI-BAN</b><span>Protected, device-locked key system.</span></div>
+    <div class="zw-card"><b>ZERO LAG</b><span>Light, fast API built for smooth gameplay.</span></div>
+    <div class="zw-card"><b>LIVE CONTROL</b><span>Block, extend or switch servers in real time.</span></div>
+  </div>
+  <a class="zw-btn" href="login.php">OPEN PANEL</a>
+</div>
+<script src="assets/zx-theme.js?v=3"></script>
 </body>
 </html>
     <?php
 }
-?>

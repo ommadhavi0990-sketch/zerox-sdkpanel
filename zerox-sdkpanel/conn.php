@@ -16,6 +16,11 @@ $ok = @mysqli_real_connect($conn, $servername, $username, $password, $dbname, $p
 
 if (!$ok) {
     error_log('DB connect failed: ' . mysqli_connect_error());
+    if (defined('ZX_API')) {
+        while (ob_get_level() > 0) { ob_end_clean(); }
+        header('Content-Type: application/json; charset=utf-8');
+        die(json_encode(['status' => 'error', 'server_mode' => 'online', 'reason' => 'Database connection failed']));
+    }
     die(json_encode(['status' => 'fail', 'reason' => 'Database connection failed']));
 }
 mysqli_set_charset($conn, 'utf8mb4');
