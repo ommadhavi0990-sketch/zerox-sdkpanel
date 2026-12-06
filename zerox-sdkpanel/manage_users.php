@@ -912,6 +912,6 @@ document.getElementById('overlay').onclick = function() {
 };
 </script>
 
-<script src="assets/zx-theme.js?v=1"></script>
+<script src="assets/zx-theme.js?v=2"></script>
 </body>
 </html>

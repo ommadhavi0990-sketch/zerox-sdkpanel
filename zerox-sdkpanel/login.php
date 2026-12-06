@@ -385,16 +385,11 @@ if (isset($_POST['login'])) {
 <div class="page-container">
     <div class="main-content">
         <div class="login-card">
-            <div class="logo-container">
-                <div class="logo-border"></div>
-                <div class="logo-mask">
-                    <div class="logo-box"></div>
-                </div>
-            </div>
+            <div class="logo-container"><span class="zx-ring"></span><img class="zx-logo" src="assets/zerox-logo.png" alt="ZEROX SDK PANEL"></div>
             
             <!-- Animated RGB title -->
             <div class="login-title">ZEROX SDK PANEL</div>
-            <div class="login-sub">Premium access · Owner: @ONExZEROXX</div>
+            <div class="login-sub">Secure license control center</div>
 
             <?php if (isset($error)): ?>
                 <div class="error-message">
@@ -430,6 +425,7 @@ if (isset($_POST['login'])) {
                     <a href="register.php"><i class="fa fa-user-plus"></i> Register</a>
                 </div>
             </form>
+            <a class="zx-owner" href="https://t.me/ONExZEROXX" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> Owner &nbsp;@ONExZEROXX</a>
         </div>
     </div>
 </div>
@@ -497,6 +493,6 @@ if (isset($_SESSION['expiry_time']) && time() > $_SESSION['expiry_time']) {
     }
 </script>
 
-<script src="assets/zx-theme.js?v=1"></script>
+<script src="assets/zx-theme.js?v=2"></script>
 </body>
 </html>

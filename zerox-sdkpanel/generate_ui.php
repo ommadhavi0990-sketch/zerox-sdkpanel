@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($key_type === 'custom' && !empty($custom_key)) {
             $license = strtoupper($custom_key);
         } else {
-            $license = strtoupper('ZEROX-' . bin2hex(random_bytes(4)) . '-' . rand(100, 999));
+            $license = 'ZEROX-' . implode('-', str_split(strtoupper(bin2hex(random_bytes(6))), 4));
         }
 
         $stmt = mysqli_prepare(
@@ -745,7 +745,7 @@ header{
                 <i class="fas fa-key"></i>
                 <div class="masked-key" id="maskedKey">RIAYZ-XXXX-XXXX</div>
                 <div class="format-text">
-                    <i class="fas fa-info-circle"></i> Format: ZEROX-XXXX-XXX
+                    <i class="fas fa-info-circle"></i> Format: ZEROX-XXXX-XXXX-XXXX
                 </div>
             </div>
 
@@ -880,7 +880,7 @@ function updateAutoPreview() {
 function refreshAutoPreview() {
     const maskedElement = document.getElementById('maskedKey');
     const patterns = [
-        'ZEROX-XXXX-DRE',
+        'ZEROX-A1B2-C3D4-E5F6',
         'DN04-XXXX-D543',
         'DNORY-XXXX-XXXX-D98J'
     ];
@@ -923,6 +923,6 @@ window.onload = function() {
 };
 </script>
 
-<script src="assets/zx-theme.js?v=1"></script>
+<script src="assets/zx-theme.js?v=2"></script>
 </body>
 </html>

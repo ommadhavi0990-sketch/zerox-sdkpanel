@@ -305,16 +305,11 @@ if (isset($_POST['register'])) {
     <div class="main-content">
         <div class="register-card">
             <!-- Logo with animated border -->
-            <div class="logo-container">
-                <div class="logo-border"></div>
-                <div class="logo-mask">
-                    <div class="logo-box"></div>
-                </div>
-            </div>
+            <div class="logo-container"><span class="zx-ring"></span><img class="zx-logo" src="assets/zerox-logo.png" alt="ZEROX SDK PANEL"></div>
 
             <!-- Large animated RGB title -->
             <div class="register-title">ZEROX SDK PANEL</div>
-            <div class="register-sub">Create Your Account Here</div>
+            <div class="register-sub">Create your account</div>
 
             <form method="POST" action="">
                 <!-- Username field -->
@@ -346,6 +341,7 @@ if (isset($_POST['register'])) {
                     <a href="login.php"><i class="fa fa-sign-in-alt"></i> Already have an account?</a>
                 </div>
             </form>
+            <a class="zx-owner" href="https://t.me/ONExZEROXX" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> Owner &nbsp;@ONExZEROXX</a>
         </div>
     </div>
 </div>
@@ -386,6 +382,6 @@ if (isset($_POST['register'])) {
 <!-- optional Cloudflare beacon -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"2e3052dc8adf418cb4129f17c48fab46"}' crossorigin="anonymous"></script>
 
-<script src="assets/zx-theme.js?v=1"></script>
+<script src="assets/zx-theme.js?v=2"></script>
 </body>
 </html>
