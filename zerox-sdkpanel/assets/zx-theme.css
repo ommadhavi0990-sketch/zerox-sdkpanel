@@ -10,16 +10,11 @@ html[data-zx=fire]{--a:#ffa05a;--b:#ef4444;--c:#fbbf24;--rgb:251,120,60;--bg:#0a
 
 /* ---------- base ---------- */
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html{background:var(--bg)}
+html{min-height:100%;background:radial-gradient(900px 520px at 8% -8%,rgba(var(--rgb),.17),transparent 60%) no-repeat,radial-gradient(760px 480px at 100% 100%,rgba(var(--rgb),.10),transparent 62%) no-repeat,var(--bg)}
 html body{
   font-family:'Inter','Segoe UI',system-ui,-apple-system,Roboto,sans-serif!important;font-weight:500;color:var(--t)!important;min-height:100vh;
-  background:radial-gradient(900px 520px at 8% -8%,rgba(var(--rgb),.17),transparent 60%),radial-gradient(760px 480px at 100% 100%,rgba(var(--rgb),.10),transparent 62%),var(--bg)!important;
-  animation:none!important;-webkit-font-smoothing:antialiased}
-html body::before,html body::after{content:none!important;display:none!important;animation:none!important}
-#particles-js,#zx-bg,#zx-scan,#zx-vig,#zx-glow,#zx-bar{display:none!important}
-html body *{animation-name:none}
-html body .main,html body .main-content,html body .container{animation:zxfade .45s ease both}
-@keyframes zxfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  background:transparent!important;animation:none!important;-webkit-font-smoothing:antialiased}
+#particles-js{display:none!important}
 ::selection{background:rgba(var(--rgb),.45)}
 a{color:var(--a);text-decoration:none}a:hover{color:var(--c)}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:transparent}
@@ -33,13 +28,13 @@ h1,h2,h3,h4,h5,h6{font-weight:700;letter-spacing:.01em;color:var(--t)}
 .section-title{color:var(--a)!important;font-size:.82rem!important;letter-spacing:.18em!important;text-transform:uppercase}
 .logo-text,.login-title,.register-title,.sidebar-title{
   font-family:'Orbitron',sans-serif!important;font-weight:800!important;letter-spacing:.12em!important;
-  background:linear-gradient(90deg,#fff,var(--a))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;animation:none!important;text-shadow:none!important}
+  background:linear-gradient(90deg,#fff,var(--a),var(--b),#fff)!important;background-size:260% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;text-shadow:none!important;animation:zxshimmer 6s linear infinite!important}
 
 /* ---------- surfaces (cards / panels) ---------- */
 html body :is(.glass,.glass-card,.kpi,.card,.settings-card,.form-card,.edit-card,.package-box,.stat-card,.status-card,.control-panel,.alert-panel,.license-card,.table-container,.success-card,.usage-modal,.modal-content){
   background:linear-gradient(180deg,var(--card2),var(--card))!important;
   border:1px solid var(--line)!important;border-radius:var(--r)!important;
-  box-shadow:0 10px 30px rgba(0,0,0,.45)!important;color:var(--t)!important;animation:none!important}
+  box-shadow:0 10px 30px rgba(0,0,0,.45)!important;color:var(--t)!important}
 html body :is(.kpi,.stat-card,.license-card,.package-box){transition:transform .2s ease,border-color .2s ease}
 html body :is(.kpi,.stat-card,.license-card,.package-box):hover{transform:translateY(-3px);border-color:rgba(var(--rgb),.55)!important}
 html body .license-card.status-blocked{border-color:rgba(248,113,113,.55)!important;background:linear-gradient(180deg,#241015,var(--card))!important}
@@ -59,7 +54,7 @@ html[data-zx=fire] body :is(header,#navbar,.navbar){background:rgba(10,5,4,.92)!
 html body :is(#sidebar,aside,.sidebar){
   background:linear-gradient(180deg,var(--card2),var(--bg))!important;border:0!important;border-right:1px solid var(--line)!important;border-left:0!important;border-radius:0 24px 24px 0!important;box-shadow:12px 0 40px rgba(0,0,0,.5)!important}
 .sidebar-logo,.vip-icon-box{box-shadow:none!important}
-.logo-glow,.logo-inner{background:none!important;box-shadow:0 0 0 2px rgba(var(--rgb),.55),0 0 28px rgba(var(--rgb),.45)!important;border-radius:50%!important;animation:none!important}
+.logo-glow,.logo-inner{background:none!important;box-shadow:0 0 0 2px rgba(var(--rgb),.55),0 0 28px rgba(var(--rgb),.45)!important;border-radius:50%!important}
 .logo-inner img,.sidebar-logo img{border-radius:50%!important;object-fit:cover}
 html body .sidebar-btn{
   background:transparent!important;border:1px solid transparent!important;border-radius:14px!important;box-shadow:none!important;
@@ -71,7 +66,7 @@ html body .sidebar-btn:hover{background:rgba(var(--rgb),.14)!important;border-co
 #overlay,.overlay{background:rgba(0,0,0,.6)!important}
 
 /* ---------- buttons ---------- */
-html body :is(.btn,button,.btn-ios,.btn-save,.glass-btn,.btn-toggle){border-radius:var(--r2)!important;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.02em;text-shadow:none!important;transition:transform .15s,filter .15s,background .15s;animation:none!important}
+html body :is(.btn,button,.btn-ios,.btn-save,.glass-btn,.btn-toggle){border-radius:var(--r2)!important;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.02em;text-shadow:none!important;transition:transform .15s,filter .15s,background .15s}
 html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],input[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register){
   background:linear-gradient(135deg,var(--b),var(--a))!important;border:0!important;color:#fff!important;box-shadow:0 6px 18px rgba(var(--rgb),.35)!important}
 html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],.btn-success,.btn-apply,.glass-btn):hover{filter:brightness(1.12);transform:translateY(-1px)}
@@ -105,7 +100,6 @@ html body :is(.status-badge.status-active,.status-badge-small.active,.status-onl
 html body :is(.status-badge.status-blocked,.status-badge-small.blocked,.status-offline,.bg-danger){background:rgba(239,68,68,.14)!important;border:1px solid rgba(239,68,68,.45)!important;color:#f87171!important}
 html body .status-maintenance{background:rgba(234,179,8,.14)!important;border:1px solid rgba(234,179,8,.45)!important;color:#facc15!important}
 .text-success{color:#4ade80!important}.text-danger{color:#f87171!important}.text-warning{color:#facc15!important}.text-info{color:#5cc8ff!important}.text-muted{color:var(--t2)!important}
-.pulse{animation:none!important}
 
 /* ---------- KPIs / numbers ---------- */
 .kpi-label,.stat-label{color:var(--t2)!important;font-size:.78rem!important;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
@@ -117,16 +111,16 @@ html body .package-devices{background:rgba(0,0,0,.25)!important;border:1px solid
 .license-key,.masked-key,code,.key-text{font-family:ui-monospace,'SF Mono',Consolas,monospace!important;letter-spacing:.06em;color:var(--c)!important;background:rgba(0,0,0,.35)!important;border:1px solid var(--line);padding:3px 10px;border-radius:8px}
 
 /* ---------- server controller extras ---------- */
-html body .status-option{background:rgba(255,255,255,.03)!important;border:1.5px solid var(--line)!important;border-radius:18px!important;transition:border-color .18s,background .18s,transform .18s;transform:none!important}
+html body .status-option{background:rgba(255,255,255,.03)!important;border:1.5px solid var(--line)!important;border-radius:18px!important;transition:border-color .18s,background .18s,transform .18s}
 html body .status-option:hover{background:rgba(var(--rgb),.10)!important;border-color:rgba(var(--rgb),.5)!important}
 html body .status-option.selected{background:rgba(var(--rgb),.16)!important;border-color:var(--a)!important;box-shadow:0 0 0 3px rgba(var(--rgb),.18)!important}
 html body .status-option.online.selected{border-color:#4ade80!important;background:rgba(34,197,94,.12)!important;box-shadow:0 0 0 3px rgba(34,197,94,.16)!important}
 html body .status-option.offline.selected{border-color:#f87171!important;background:rgba(239,68,68,.12)!important;box-shadow:0 0 0 3px rgba(239,68,68,.16)!important}
 html body .status-option.maintenance.selected{border-color:#facc15!important;background:rgba(234,179,8,.12)!important;box-shadow:0 0 0 3px rgba(234,179,8,.16)!important}
 html body .status-option h6{font-weight:800;margin:6px 0 2px}
-html body .alert-type{background:rgba(255,255,255,.03)!important;border-radius:14px!important;transition:border-color .18s,background .18s;transform:none!important}
+html body .alert-type{background:rgba(255,255,255,.03)!important;border-radius:14px!important;transition:border-color .18s,background .18s,transform .18s}
 html body .alert-type.selected{background:rgba(var(--rgb),.16)!important;border-color:var(--a)!important}
-html body .warning-banner{background:rgba(239,68,68,.10)!important;border:1px solid rgba(239,68,68,.4)!important;border-radius:16px!important;animation:none!important;box-shadow:none!important}
+html body .warning-banner{background:rgba(239,68,68,.10)!important;border:1px solid rgba(239,68,68,.4)!important;border-radius:16px!important;box-shadow:none!important}
 html body .toggle-option{border-radius:12px!important}
 html body .toggle-option.active{background:rgba(var(--rgb),.22)!important;border-color:var(--a)!important;box-shadow:none!important}
 
@@ -142,10 +136,10 @@ html body .modal-content{border-radius:22px!important}
 html body :is(.login-card,.register-card){
   width:min(430px,92vw)!important;padding:34px 30px 26px!important;border-radius:26px!important;
   background:linear-gradient(180deg,var(--card2),var(--card))!important;border:1px solid var(--line)!important;
-  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(var(--rgb),.10),0 -60px 90px -50px rgba(var(--rgb),.45)!important;animation:zxfade .5s ease both!important}
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(var(--rgb),.10),0 -60px 90px -50px rgba(var(--rgb),.45)!important}
 :is(.login-card,.register-card) .logo-container{position:relative!important;width:128px!important;height:128px!important;margin:-4px auto 14px!important;display:block!important}
-.zx-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),var(--b),var(--c),var(--a));-webkit-mask:radial-gradient(circle,transparent 66%,#000 68%);mask:radial-gradient(circle,transparent 66%,#000 68%);animation:none!important}
-.zx-logo{position:absolute;inset:12px;width:104px;height:104px;border-radius:50%;object-fit:cover;box-shadow:0 0 30px rgba(var(--rgb),.5);animation:none!important}
+.zx-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),var(--b),var(--c),var(--a));-webkit-mask:radial-gradient(circle,transparent 66%,#000 68%);mask:radial-gradient(circle,transparent 66%,#000 68%)}
+.zx-logo{position:absolute;inset:12px;width:104px;height:104px;border-radius:50%;object-fit:cover;box-shadow:0 0 30px rgba(var(--rgb),.5)}
 :is(.login-title,.register-title){font-size:1.5rem!important;text-align:center;line-height:1.3;margin:0 0 6px!important;text-transform:none!important}
 :is(.login-sub,.register-sub){color:var(--t2)!important;text-align:center;font-size:.85rem!important;letter-spacing:.16em;border:0!important;margin-bottom:22px!important}
 :is(.login-card,.register-card) .form-group{margin-bottom:14px}
@@ -169,4 +163,100 @@ html body :is(.btn-login,.btn-register){height:52px;letter-spacing:.14em;font-si
 #zx-sw button.on{border-color:#fff!important}
 
 @media(max-width:640px){.kpi-value,.stat-value{font-size:1.6rem!important}html body table th,html body table td{padding:10px!important}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   ANIMATION LAYER  -  only transform / opacity (GPU composited) => smooth
+   ===================================================================== */
+@keyframes zxfade{from{opacity:0}to{opacity:1}}
+@keyframes zxrise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes zxslide{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes zxrow{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes zxfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes zxspin{to{transform:rotate(360deg)}}
+@keyframes zxshimmer{to{background-position:260% 0}}
+@keyframes zxsweep{0%,55%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}
+@keyframes zxline{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes zxbreath{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.07);opacity:1}}
+@keyframes zxorb1{from{transform:translate(0,0) scale(1)}to{transform:translate(18vmax,12vmax) scale(1.2)}}
+@keyframes zxorb2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-16vmax,-14vmax) scale(.9)}}
+@keyframes zxorb3{from{transform:translate(-8vmax,6vmax) scale(.9)}to{transform:translate(10vmax,-8vmax) scale(1.25)}}
+@keyframes zxgrid{to{transform:translateY(56px)}}
+@keyframes zxflick{0%{opacity:.5;transform:scaleY(.92)}100%{opacity:1;transform:scaleY(1.1)}}
+@keyframes zxbob{50%{transform:translateY(-3px) scale(1.12)}}
+
+/* ----- living background ----- */
+#zx-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#zx-aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#zx-aurora i{position:absolute;border-radius:50%;will-change:transform}
+#zx-aurora i:nth-child(1){width:64vmax;height:64vmax;left:-22vmax;top:-28vmax;background:radial-gradient(circle,rgba(var(--rgb),.30),transparent 62%);animation:zxorb1 20s ease-in-out infinite alternate}
+#zx-aurora i:nth-child(2){width:58vmax;height:58vmax;right:-22vmax;bottom:-26vmax;background:radial-gradient(circle,rgba(var(--rgb),.22),transparent 62%);animation:zxorb2 24s ease-in-out infinite alternate}
+#zx-aurora i:nth-child(3){width:36vmax;height:36vmax;left:38%;top:30%;background:radial-gradient(circle,rgba(var(--rgb),.13),transparent 64%);animation:zxorb3 28s ease-in-out infinite alternate}
+html[data-zx=fire] #zx-aurora::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-12vh;height:48vh;background:radial-gradient(ellipse at 50% 100%,rgba(255,92,10,.5),transparent 70%);transform-origin:50% 100%;animation:zxflick 2.8s ease-in-out infinite alternate}
+#zx-grid{display:none;position:fixed;left:0;right:0;top:-56px;bottom:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(var(--rgb),.14) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--rgb),.14) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:linear-gradient(transparent,#000 90%);mask-image:linear-gradient(transparent,#000 90%);animation:zxgrid 4s linear infinite;will-change:transform}
+html[data-zx=blue] #zx-grid{display:block}
+
+/* ----- load progress bar ----- */
+#zx-bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:100000;background:linear-gradient(90deg,var(--b),var(--a),var(--c));box-shadow:0 0 14px var(--a);transition:width .6s ease,opacity .5s}
+
+/* ----- entrance choreography (JS sets --i for stagger) ----- */
+html body .main>*,html body .main-content>*,html body .page-container>*{animation:zxrise .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*80ms)}
+html body :is(.stats-grid,.license-grid,.row)>*{animation:zxrise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+html body tbody tr{animation:zxrow .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+html body header{animation:zxslide .55s cubic-bezier(.2,.8,.2,1) backwards}
+html body .sidebar-btn{animation:zxslide .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms);position:relative;overflow:hidden}
+html body :is(.login-card,.register-card){animation:zxrise .8s cubic-bezier(.2,.8,.2,1) backwards!important}
+html body :is(.login-card,.register-card) :is(.form-group,.remember-group,.btn-login,.btn-register,.login-links,.login-link){animation:zxrise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*80ms + .25s)}
+
+/* ----- logos ----- */
+.sidebar-logo .logo-container,.logo-container{animation:zxfloat 4.5s ease-in-out infinite}
+.logo-glow{animation:zxbreath 3.2s ease-in-out infinite}
+.zx-ring{animation:zxspin 7s linear infinite}
+.zx-logo{animation:zxfloat 4.5s ease-in-out infinite}
+.zw-logo{animation:zxfloat 4.5s ease-in-out infinite}
+.zw h1{background-size:260% 100%!important;animation:zxshimmer 6s linear infinite}
+.zw-card{animation:zxrise .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*100ms + .15s)}
+.zw-btn{position:relative;overflow:hidden}
+
+/* ----- shine sweeps (cards, buttons) ----- */
+html body :is(.kpi,.stat-card,.license-card,.package-box,.status-option){position:relative;overflow:hidden}
+html body :is(.kpi,.stat-card,.license-card,.package-box)::after,
+html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register,.btn-alert,.btn-emergency,.zw-btn)::after,
+html body .sidebar-btn::after{content:"";display:block!important;position:absolute;top:0;left:0;width:38%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-130%) skewX(-20deg)}
+html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register,.btn-alert,.btn-emergency,.zw-btn){position:relative;overflow:hidden}
+html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register,.btn-alert,.btn-emergency,.zw-btn)::after{animation:zxsweep 3.6s ease-in-out infinite}
+html body :is(.kpi,.stat-card,.license-card,.package-box):hover::after,html body .sidebar-btn:hover::after{animation:zxsweep 1s ease-out 1}
+html body .sidebar-btn i{transition:transform .25s}
+html body .sidebar-btn:hover i{animation:zxbob .5s ease}
+html body .sidebar-btn:hover{transform:translateX(5px)!important}
+
+/* ----- panel top accent line that keeps moving ----- */
+html body :is(.settings-card,.form-card,.edit-card,.control-panel,.status-card,.alert-panel,.table-container){position:relative}
+html body :is(.settings-card,.form-card,.edit-card,.control-panel,.status-card,.alert-panel,.table-container)::before{
+  content:"";position:absolute;top:0;left:22px;right:22px;height:2px;border-radius:2px;overflow:hidden;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--a),var(--c),transparent);transform-origin:center;animation:zxbreath 3.4s ease-in-out infinite}
+html body :is(.kpi,.stat-card,.license-card,.package-box)::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--b),var(--a),var(--c));opacity:.85}
+
+/* ----- hover motion ----- */
+html body :is(.status-option,.alert-type):hover{transform:translateY(-3px)}
+html body :is(.status-option,.alert-type).selected{transform:translateY(-2px) scale(1.02)}
+html body .stat-icon{animation:zxbreath 3.4s ease-in-out infinite}
+html body .license-card:hover,html body .stat-card:hover,html body .kpi:hover{box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 36px rgba(var(--rgb),.35)!important}
+html body .btn-emergency{animation:pulse-emergency 2s infinite}
+html body .warning-banner{animation:blink 2s infinite}
+.zx-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:zxrip .65s ease-out forwards;pointer-events:none}
+@keyframes zxrip{to{transform:scale(3);opacity:0}}
+.zx-count{font-variant-numeric:tabular-nums}
+
+/* ----- FX switch button ----- */
+#zx-sw .zx-fx{width:auto!important;padding:0 8px!important;border-radius:999px!important;background:rgba(var(--rgb),.25)!important;color:#fff;font-size:11px!important;font-weight:800;letter-spacing:.06em;line-height:20px;border:1px solid var(--line)!important}
+
+/* ----- LITE mode: keeps motion, drops the continuous extras ----- */
+html.zx-lite #zx-grid{display:none!important}
+html.zx-lite #zx-aurora i:nth-child(3){display:none}
+html.zx-lite :is(.kpi,.stat-card,.license-card,.package-box,.btn-primary,.btn-ios,.btn-save,button[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register,.btn-alert,.zw-btn)::after{animation:none!important}
+html.zx-lite :is(.logo-text,.login-title,.register-title,.zw h1){animation:none!important}
+html.zx-lite :is(.stat-icon,.logo-glow){animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -262,7 +262,7 @@ function zx_welcome_page()
   </div>
   <a class="zw-btn" href="login.php">OPEN PANEL</a>
 </div>
-<script src="assets/zx-theme.js?v=4"></script>
+<script src="assets/zx-theme.js?v=5"></script>
 </body>
 </html>
     <?php

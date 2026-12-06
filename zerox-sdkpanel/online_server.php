@@ -155,7 +155,7 @@ if (!$is_owner) {
                 <i class="fas fa-arrow-left"></i> Back to Dashboard
             </a>
         </div>
-    <script src="assets/zx-theme.js?v=4"></script>
+    <script src="assets/zx-theme.js?v=5"></script>
 </body>
     </html>
     <?php
@@ -170,13 +170,13 @@ if (!$is_owner) {
 $server_status = 'online'; // Default
 $maintenance_message = '';
 $status_result = $conn->query("SELECT * FROM server_settings WHERE setting_key = 'server_status'");
-if ($status_result->num_rows > 0) {
+if ($status_result && $status_result->num_rows > 0) {
     $row = $status_result->fetch_assoc();
     $server_status = $row['setting_value'];
 }
 
 $message_result = $conn->query("SELECT * FROM server_settings WHERE setting_key = 'maintenance_message'");
-if ($message_result->num_rows > 0) {
+if ($message_result && $message_result->num_rows > 0) {
     $row = $message_result->fetch_assoc();
     $maintenance_message = $row['setting_value'];
 }
@@ -188,30 +188,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $new_message = $_POST['maintenance_message'];
         $old_status = $server_status;
         
-        // Update server status
-        $stmt = $conn->prepare("UPDATE server_settings SET setting_value = ? WHERE setting_key = 'server_status'");
-        $stmt->bind_param("s", $new_status);
-        $stmt->execute();
-        
-        if ($stmt->affected_rows == 0) {
-            // Insert if not exists
-            $stmt = $conn->prepare("INSERT INTO server_settings (setting_key, setting_value) VALUES ('server_status', ?)");
-            $stmt->bind_param("s", $new_status);
-            $stmt->execute();
+        // Save server status + maintenance message (update, or insert if missing)
+        foreach (['server_status' => $new_status, 'maintenance_message' => $new_message] as $k => $v) {
+            $chk = $conn->prepare("SELECT COUNT(*) c FROM server_settings WHERE setting_key = ?");
+            $chk->bind_param("s", $k);
+            $chk->execute();
+            $exists = (int)($chk->get_result()->fetch_assoc()['c'] ?? 0) > 0;
+            $chk->close();
+            if ($exists) {
+                $up = $conn->prepare("UPDATE server_settings SET setting_value = ? WHERE setting_key = ?");
+            } else {
+                $up = $conn->prepare("INSERT INTO server_settings (setting_value, setting_key) VALUES (?, ?)");
+            }
+            $up->bind_param("ss", $v, $k);
+            $up->execute();
+            $up->close();
         }
-        
-        // Update maintenance message
-        $stmt = $conn->prepare("UPDATE server_settings SET setting_value = ? WHERE setting_key = 'maintenance_message'");
-        $stmt->bind_param("s", $new_message);
-        $stmt->execute();
-        
-        if ($stmt->affected_rows == 0) {
-            // Insert if not exists
-            $stmt = $conn->prepare("INSERT INTO server_settings (setting_key, setting_value) VALUES ('maintenance_message', ?)");
-            $stmt->bind_param("s", $new_message);
-            $stmt->execute();
-        }
-        
+
         // If server is offline/maintenance, block all SDK keys
         if ($new_status == 'offline' || $new_status == 'maintenance') {
             // Block all active licenses
@@ -246,9 +239,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log("Alert Sent by $current_user: $alert_type - $alert_message");
         
         // Store in alert history
+        $conn->query("CREATE TABLE IF NOT EXISTS alert_history (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            alert_type VARCHAR(20) NOT NULL,
+            message TEXT NOT NULL,
+            sent_by VARCHAR(100) DEFAULT NULL,
+            created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         $stmt = $conn->prepare("INSERT INTO alert_history (alert_type, message, sent_by) VALUES (?, ?, ?)");
-        $stmt->bind_param("sss", $alert_type, $alert_message, $current_user);
-        $stmt->execute();
+        if ($stmt) {
+            $stmt->bind_param("sss", $alert_type, $alert_message, $current_user);
+            $stmt->execute();
+            $stmt->close();
+        }
         
         $alert_sent = true;
     }
