@@ -14,12 +14,21 @@ if (!isset($_SESSION['user_id'])) {
 
 // Get current user details
 $user_id = $_SESSION['user_id'];
-$user_query = $conn->query("SELECT username FROM users WHERE id = $user_id");
-$user_data = $user_query->fetch_assoc();
+$user_id = (int)$user_id;
+$user_query = $conn->query("SELECT username, role FROM users WHERE id = $user_id");
+$user_data = $user_query ? $user_query->fetch_assoc() : null;
+if (!$user_data) {
+    session_destroy();
+    header("Location: login.php");
+    exit;
+}
 $current_user = $user_data['username'];
+$current_role = strtolower(trim((string)($user_data['role'] ?? '')));
 
-// Check if user is RIYAZOWNER
-if ($current_user !== 'RIYAZOWNER') {
+// Owner = role 'owner' in users table (or the original RIYAZOWNER username).
+// Admin and reseller/user roles are denied.
+$is_owner = ($current_role === 'owner') || (strcasecmp($current_user, 'RIYAZOWNER') === 0);
+if (!$is_owner) {
     // Not owner - show access denied page
     ?>
     <!DOCTYPE html>
