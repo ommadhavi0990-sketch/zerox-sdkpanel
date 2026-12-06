@@ -381,6 +381,6 @@ if (isset($_POST['register'])) {
 <!-- optional Cloudflare beacon -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"2e3052dc8adf418cb4129f17c48fab46"}' crossorigin="anonymous"></script>
 
-<script src="assets/zx-theme.js?v=5"></script>
+<script src="assets/zx-theme.js?v=6"></script>
 </body>
 </html>

@@ -3,9 +3,9 @@
    - no blur filters, no canvas, no looping background animation
    - 3 themes: purple / blue / fire  (html[data-zx])
    ===================================================================== */
-html[data-zx=purple]{--a:#b79cff;--b:#7c3aed;--c:#f0abfc;--rgb:139,92,246;--bg:#07050e;--card:#100c1d;--card2:#17112a;--line:rgba(167,139,250,.20)}
-html[data-zx=blue]{--a:#5cc8ff;--b:#2563eb;--c:#22d3ee;--rgb:56,160,255;--bg:#040913;--card:#09121f;--card2:#0f1b30;--line:rgba(92,200,255,.20)}
-html[data-zx=fire]{--a:#ffa05a;--b:#ef4444;--c:#fbbf24;--rgb:251,120,60;--bg:#0a0504;--card:#150b08;--card2:#1e100b;--line:rgba(255,160,90,.20)}
+html[data-zx=purple]{--a:#d27bff;--b:#7a2cff;--c:#ff4fd8;--rgb:176,80,255;--bg:#06020f;--card:#0e0620;--card2:#1a0a36;--line:rgba(190,110,255,.32)}
+html[data-zx=blue]{--a:#27e0ff;--b:#2a62ff;--c:#00ffd5;--rgb:30,190,255;--bg:#010611;--card:#041227;--card2:#08213f;--line:rgba(40,210,255,.32)}
+html[data-zx=fire]{--a:#ffb02a;--b:#ff3a12;--c:#ffd84a;--rgb:255,98,20;--bg:#090100;--card:#1a0803;--card2:#2c0e05;--line:rgba(255,130,40,.34)}
 :root{--t:#f3f1fa;--t2:rgba(243,241,250,.64);--r:20px;--r2:12px}
 
 /* ---------- base ---------- */
@@ -260,3 +260,127 @@ html.zx-lite :is(.kpi,.stat-card,.license-card,.package-box,.btn-primary,.btn-io
 html.zx-lite :is(.logo-text,.login-title,.register-title,.zw h1){animation:none!important}
 html.zx-lite :is(.stat-icon,.logo-glow){animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   v6  NEON PREMIUM LAYER  (purple / neon-blue / fire)  - full power
+   ===================================================================== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes zxang{to{--ang:360deg}}
+@keyframes zxline2{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+@keyframes zxbtn{to{background-position:220% 0}}
+@keyframes zxbeam{from{transform:translateY(-160px)}to{transform:translateY(105vh)}}
+@keyframes zxneon{0%,100%{text-shadow:0 0 12px rgba(var(--rgb),.7)}50%{text-shadow:0 0 26px rgba(var(--rgb),1),0 0 52px rgba(var(--rgb),.5)}}
+@keyframes zxsplash{0%,60%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes zxsplogo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes zxledb{50%{opacity:.35}}
+
+/* ----- stronger atmosphere ----- */
+#zx-scan{position:fixed;inset:0;z-index:99990;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0,rgba(255,255,255,.022) 1px,transparent 1px,transparent 3px)}
+#zx-vig{position:fixed;inset:0;z-index:99989;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+#zx-glow{position:fixed;left:-250px;top:-250px;width:500px;height:500px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(var(--rgb),.22),transparent 65%);will-change:transform}
+#zx-beam{display:none;position:fixed;left:0;right:0;top:0;height:160px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(var(--rgb),.12),rgba(var(--rgb),.30) 92%,transparent);animation:zxbeam 7s linear infinite;will-change:transform}
+html[data-zx=blue] #zx-beam{display:block}
+html[data-zx=purple] #zx-aurora::before{content:"";position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:conic-gradient(transparent,rgba(var(--rgb),.16),transparent 28%,rgba(255,79,216,.12),transparent 58%,rgba(var(--rgb),.10),transparent);animation:zxspin 46s linear infinite;will-change:transform}
+html[data-zx=fire] #zx-aurora i:nth-child(1){background:radial-gradient(circle,rgba(255,80,10,.34),transparent 62%)}
+html[data-zx=fire] #zx-aurora i:nth-child(2){background:radial-gradient(circle,rgba(255,170,30,.26),transparent 62%)}
+html[data-zx=blue] #zx-aurora i:nth-child(1){background:radial-gradient(circle,rgba(0,220,255,.30),transparent 62%)}
+html[data-zx=blue] #zx-aurora i:nth-child(2){background:radial-gradient(circle,rgba(42,98,255,.30),transparent 62%)}
+
+/* ----- neon-edged panels ----- */
+html body :is(.glass,.glass-card,.kpi,.card,.settings-card,.form-card,.edit-card,.package-box,.stat-card,.status-card,.control-panel,.alert-panel,.license-card,.table-container,.success-card,.usage-modal,.modal-content){
+  border:1px solid transparent!important;
+  background:linear-gradient(180deg,var(--card2),var(--card)) padding-box,linear-gradient(135deg,rgba(var(--rgb),.95),rgba(var(--rgb),.10) 40%,rgba(var(--rgb),.10) 60%,rgba(var(--rgb),.85)) border-box!important;
+  box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 38px rgba(var(--rgb),.20),inset 0 1px 0 rgba(255,255,255,.07)!important}
+html body .license-card.status-blocked{background:linear-gradient(180deg,#2a0e14,var(--card)) padding-box,linear-gradient(135deg,rgba(255,60,90,.95),rgba(255,60,90,.12) 45%,rgba(255,60,90,.8)) border-box!important;box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 38px rgba(255,50,80,.28)!important}
+html body :is(.kpi,.stat-card,.license-card,.package-box):hover,html body :is(.status-card,.control-panel,.alert-panel,.settings-card,.form-card):hover{box-shadow:0 22px 60px rgba(0,0,0,.65),0 0 60px rgba(var(--rgb),.45),inset 0 1px 0 rgba(255,255,255,.1)!important}
+html body :is(.kpi,.stat-card,.license-card,.package-box)::before{height:3px;box-shadow:0 0 14px var(--a)}
+
+/* ----- header with live neon line ----- */
+html body header{box-shadow:0 8px 40px rgba(0,0,0,.6),0 4px 30px rgba(var(--rgb),.25)!important}
+html body header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:34%;background:linear-gradient(90deg,transparent,var(--a),var(--c),transparent);box-shadow:0 0 14px var(--a);animation:zxline2 3.6s linear infinite;pointer-events:none}
+html body header{overflow:visible}
+
+/* ----- glowing titles ----- */
+html body :is(.rgb-title,.rgb-heading,.page-title,.settings-title,.control-title){
+  font-family:'Orbitron',sans-serif!important;font-weight:800!important;letter-spacing:.07em!important;
+  background:linear-gradient(90deg,#fff 0%,var(--a) 33%,var(--c) 66%,#fff 100%)!important;background-size:260% 100%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;animation:zxshimmer 6s linear infinite!important}
+html body :is(.rgb-heading,.control-title,.rgb-title) i{-webkit-text-fill-color:var(--a)!important;filter:drop-shadow(0 0 8px var(--a))}
+html body :is(.logo-text,.login-title,.register-title,.sidebar-title){filter:drop-shadow(0 0 12px rgba(var(--rgb),.55))}
+.section-title::after,.rgb-title::after{content:"";display:block;width:90px;height:3px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,var(--a),transparent);box-shadow:0 0 12px var(--a)}
+.text-center>.rgb-title::after,.login-title::after,.register-title::after,.rgb-title.text-center::after{margin-left:auto;margin-right:auto}
+html body :is(.kpi-value,.stat-value,.usage-stat-value){font-family:'Orbitron',sans-serif!important;text-shadow:0 0 22px rgba(var(--rgb),.85)!important;animation:zxneon 3.2s ease-in-out infinite}
+html body .stat-icon{box-shadow:0 0 22px rgba(var(--rgb),.45)!important}
+
+/* ----- sidebar HUD ----- */
+html body :is(#sidebar,aside,.sidebar){background:linear-gradient(180deg,var(--card2),var(--bg))!important;border-right:2px solid transparent!important;border-image:linear-gradient(180deg,var(--a),transparent 45%,var(--b)) 1!important;border-radius:0!important;box-shadow:16px 0 60px rgba(0,0,0,.65),8px 0 40px rgba(var(--rgb),.25)!important}
+html body .sidebar-btn{font-family:'Orbitron',sans-serif!important;font-size:.76rem!important;letter-spacing:.13em!important;text-transform:uppercase!important;text-align:left!important;padding-left:20px!important;
+  background:linear-gradient(100deg,rgba(var(--rgb),.14),rgba(0,0,0,.30))!important;border:1px solid rgba(var(--rgb),.28)!important;box-shadow:inset 3px 0 0 var(--a)!important;color:#fff!important}
+html body .sidebar-btn:hover{background:linear-gradient(100deg,rgba(var(--rgb),.42),rgba(var(--rgb),.10))!important;border-color:var(--a)!important;box-shadow:inset 3px 0 0 var(--c),0 0 26px rgba(var(--rgb),.6)!important;color:#fff!important}
+html body .sidebar-btn.zx-cur{background:linear-gradient(100deg,rgba(var(--rgb),.55),rgba(var(--rgb),.12))!important;border-color:var(--a)!important;box-shadow:inset 4px 0 0 var(--c),0 0 24px rgba(var(--rgb),.55)!important}
+html body .sidebar-btn i{filter:drop-shadow(0 0 6px var(--a))}
+html body :is(.logo-glow,.logo-inner){box-shadow:0 0 0 2px rgba(var(--rgb),.7),0 0 40px rgba(var(--rgb),.75)!important}
+html body :is(.user-badge,.admin-badge){box-shadow:0 0 18px rgba(var(--rgb),.35)!important;font-family:'Orbitron',sans-serif!important;font-size:.72rem!important;letter-spacing:.08em}
+
+/* ----- neon buttons ----- */
+html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],input[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register){
+  font-family:'Orbitron',sans-serif!important;font-size:.78rem!important;letter-spacing:.12em!important;text-transform:uppercase;
+  background:linear-gradient(120deg,var(--b),var(--a),var(--b))!important;background-size:220% 100%!important;
+  box-shadow:0 0 24px rgba(var(--rgb),.6),inset 0 1px 0 rgba(255,255,255,.35)!important;animation:zxbtn 4s linear infinite}
+html body :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register):hover{box-shadow:0 0 44px rgba(var(--rgb),.95),inset 0 1px 0 rgba(255,255,255,.4)!important;transform:translateY(-3px) scale(1.03)}
+html body :is(.btn-danger,.btn-emergency){font-family:'Orbitron',sans-serif!important;font-size:.78rem!important;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 26px rgba(255,50,70,.6)!important}
+html body .btn-alert{font-family:'Orbitron',sans-serif!important;font-size:.78rem!important;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 26px rgba(99,102,241,.6)!important}
+html body :is(.btn-secondary,.btn-outline-light,.btn-outline-secondary){font-family:'Orbitron',sans-serif!important;font-size:.74rem!important;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(var(--rgb),.55)!important;background:rgba(var(--rgb),.12)!important}
+
+/* ----- inputs / tables / badges ----- */
+html body :is(input,select,textarea,.form-control,.form-select,.premium-select){border:1px solid rgba(var(--rgb),.38)!important;border-bottom:2px solid var(--a)!important;background:rgba(0,0,0,.5)!important}
+html body :is(input,select,textarea,.form-control,.form-select):focus{box-shadow:0 0 0 3px rgba(var(--rgb),.3),0 0 30px rgba(var(--rgb),.5)!important}
+html body table th{font-family:'Orbitron',sans-serif!important;background:linear-gradient(100deg,rgba(var(--rgb),.38),rgba(var(--rgb),.10))!important;color:#fff!important}
+html body table tbody td:first-child{box-shadow:inset 3px 0 0 var(--a)}
+html body table tbody tr:hover td{background:rgba(var(--rgb),.14)!important}
+html body table tbody tr{transition:transform .2s}html body table tbody tr:hover{transform:translateX(4px)}
+html body :is(.status-badge,.status-badge-small,.role-badge,.badge,.user-badge){box-shadow:0 0 16px rgba(var(--rgb),.4)!important;font-family:'Orbitron',sans-serif!important}
+html body :is(.status-badge.status-active,.status-badge-small.active,.status-online){box-shadow:0 0 18px rgba(34,197,94,.5)!important}
+html body :is(.status-badge.status-blocked,.status-badge-small.blocked,.status-offline){box-shadow:0 0 18px rgba(239,68,68,.5)!important}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--a),var(--b));border-radius:9px;box-shadow:0 0 8px var(--a)}
+.license-key,.masked-key,code,.key-text{text-shadow:0 0 10px rgba(var(--rgb),.8);border:1px dashed rgba(var(--rgb),.55)!important}
+
+/* ----- AUTH: rotating neon ring card ----- */
+html body :is(.login-card,.register-card){
+  border:2px solid transparent!important;
+  background:linear-gradient(180deg,var(--card2),var(--card)) padding-box,conic-gradient(from var(--ang),var(--a),transparent 25%,var(--b),transparent 55%,var(--c),transparent 80%,var(--a)) border-box!important;
+  box-shadow:0 34px 90px rgba(0,0,0,.75),0 0 80px rgba(var(--rgb),.38)!important;
+  animation:zxrise .85s cubic-bezier(.2,.8,.2,1) backwards,zxang 6s linear infinite!important}
+.zx-logo{box-shadow:0 0 50px rgba(var(--rgb),.85)}
+.zx-ring{filter:drop-shadow(0 0 12px var(--a))}
+html body :is(.login-title,.register-title){font-size:1.7rem!important}
+.input-icon{filter:drop-shadow(0 0 6px var(--a))}
+.zx-owner{box-shadow:0 0 22px rgba(var(--rgb),.35);animation:zxbreath 3.4s ease-in-out infinite}
+
+/* ----- server controller extras ----- */
+html body .status-option.selected{box-shadow:0 0 34px rgba(var(--rgb),.6)!important}
+html body .status-option.online.selected{box-shadow:0 0 34px rgba(34,197,94,.55)!important}
+html body .status-option.offline.selected{box-shadow:0 0 34px rgba(239,68,68,.55)!important}
+html body .status-option.maintenance.selected{box-shadow:0 0 34px rgba(234,179,8,.55)!important}
+html body .status-option i{filter:drop-shadow(0 0 10px currentColor);animation:zxbob 2.6s ease-in-out infinite}
+.pulse{box-shadow:0 0 12px currentColor}
+
+/* ----- welcome page ----- */
+.zw-card{border:1px solid transparent!important;background:linear-gradient(180deg,var(--card2),var(--card)) padding-box,linear-gradient(135deg,rgba(var(--rgb),.9),rgba(var(--rgb),.1) 45%,rgba(var(--rgb),.8)) border-box!important}
+.zw-btn{font-family:'Orbitron',sans-serif;animation:zxbreath 3s ease-in-out infinite}
+
+/* ----- splash intro (once per session) ----- */
+#zx-splash{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(600px 400px at 50% 50%,rgba(var(--rgb),.30),var(--bg) 70%);animation:zxsplash 1.5s ease forwards;pointer-events:none}
+#zx-splash .sp-ring{position:relative;width:150px;height:150px;animation:zxsplogo .7s cubic-bezier(.2,.8,.2,1) both}
+#zx-splash .sp-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),transparent 30%,var(--b),transparent 60%,var(--c),var(--a));-webkit-mask:radial-gradient(circle,transparent 66%,#000 68%);mask:radial-gradient(circle,transparent 66%,#000 68%);animation:zxspin 1.4s linear infinite}
+#zx-splash img{position:absolute;inset:14px;width:122px;height:122px;border-radius:50%;object-fit:cover;box-shadow:0 0 50px rgba(var(--rgb),.8)}
+#zx-splash b{font-family:'Orbitron',sans-serif;letter-spacing:.35em;font-size:1.05rem;color:#fff;text-shadow:0 0 20px var(--a);animation:zxsplogo .7s .15s both}
+
+/* ----- tilt / cursor extras off in LITE ----- */
+html.zx-lite :is(#zx-scan,#zx-vig,#zx-glow,#zx-beam){display:none!important}
+html.zx-lite #zx-aurora::before{display:none}
+html.zx-lite :is(.login-card,.register-card){animation:zxrise .85s cubic-bezier(.2,.8,.2,1) backwards!important}
+html.zx-lite :is(.rgb-title,.rgb-heading,.page-title,.settings-title,.control-title,.kpi-value,.stat-value,.usage-stat-value,.zx-owner,.zw-btn,header::after){animation:none!important}
+html.zx-lite header::after{animation:none!important;width:100%;opacity:.6}
+html.zx-lite :is(.btn-primary,.btn-ios,.btn-save,button[type=submit],input[type=submit],.btn-success,.btn-apply,.btn-login,.btn-register){animation:none!important}
+html.zx-lite .status-option i{animation:none!important}

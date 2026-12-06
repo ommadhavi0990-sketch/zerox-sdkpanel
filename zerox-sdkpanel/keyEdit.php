@@ -238,6 +238,6 @@ document.addEventListener('click', function(e) {
 });
 </script>
 
-<script src="assets/zx-theme.js?v=5"></script>
+<script src="assets/zx-theme.js?v=6"></script>
 </body>
 </html>

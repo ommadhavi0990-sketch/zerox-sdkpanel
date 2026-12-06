@@ -726,6 +726,6 @@ particlesJS("particles-js",{
 });
 </script>
 
-<script src="assets/zx-theme.js?v=5"></script>
+<script src="assets/zx-theme.js?v=6"></script>
 </body>
 </html>

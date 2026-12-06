@@ -155,7 +155,7 @@ if (!$is_owner) {
                 <i class="fas fa-arrow-left"></i> Back to Dashboard
             </a>
         </div>
-    <script src="assets/zx-theme.js?v=5"></script>
+    <script src="assets/zx-theme.js?v=6"></script>
 </body>
     </html>
     <?php
