@@ -111,7 +111,9 @@ $lr  = $stmt->get_result();
 $lic = $lr ? $lr->fetch_assoc() : null;
 $stmt->close();
 if (!$lic) {
-    zx_err('Invalid or expired license key');
+    // diagnostic: masked key so the app toast shows WHICH key the SDK really sent
+    $mk = strlen($user_key) > 4 ? substr($user_key, 0, 2) . '***' . substr($user_key, -2) : '***';
+    zx_err('Invalid license key: not found in panel (sent ' . $mk . ', len ' . strlen($user_key) . ')');
 }
 
 // ---------- 4) license checks ----------
@@ -119,7 +121,7 @@ if ((int)($lic['blocked_by_server'] ?? 0) === 1 || (int)($lic['force_logout'] ??
     zx_err('License blocked by admin');
 }
 if ((int)($lic['status'] ?? 0) !== 1) {
-    zx_err('Invalid or expired license key');
+    zx_err('License is inactive/disabled in panel');
 }
 
 $expiryOut = '';
@@ -131,8 +133,8 @@ if ($expRaw !== '' && strpos($expRaw, '0000-00-00') !== 0) {
         $expRaw = substr($expRaw, 0, 10) . ' 23:59:59';
     }
     $ts = strtotime($expRaw);
-    if ($ts === false) { zx_err('Invalid or expired license key'); }
-    if ($ts < time())  { zx_err('Invalid or expired license key'); }
+    if ($ts === false) { zx_err('License expiry date is unreadable: ' . $expRaw); }
+    if ($ts < time())  { zx_err('License expired on ' . date('Y-m-d H:i:s', $ts)); }
     $expiryOut = date('Y-m-d H:i:s', $ts);          // exact YYYY-MM-DD HH:mm:ss
 }
 
