@@ -1,0 +1,37 @@
+html[data-zx=purple]{--a:#c15bff;--b:#7a2cff;--bg1:#06010f;--bg2:#1c0640;--rgb:193,91,255}
+html[data-zx=blue]{--a:#2cc4ff;--b:#2f5bff;--bg1:#020611;--bg2:#06204a;--rgb:44,196,255}
+html[data-zx=fire]{--a:#ff8a1f;--b:#ff2a1a;--bg1:#0c0200;--bg2:#3d0b00;--rgb:255,106,26}
+html body{font-family:'Rajdhani','Montserrat',sans-serif!important;font-weight:600;background:radial-gradient(1200px 700px at 15% -10%,rgba(var(--rgb),.22),transparent 60%),radial-gradient(900px 600px at 100% 100%,rgba(var(--rgb),.16),transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2) 60%,var(--bg1))!important;background-size:100% 100%!important;animation:none!important;color:#f4eefc}
+#particles-js{display:none!important}
+#zx-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+html body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg at 50% 50%,transparent,rgba(var(--rgb),.14),transparent 30%,rgba(var(--rgb),.10),transparent 60%);animation:zxspin 38s linear infinite}
+@keyframes zxspin{to{transform:rotate(360deg)}}
+.glass,.glass-card,.kpi,header,.login-card,.register-card,.card,.modal-content,.usage-modal,#sidebar,aside{background:linear-gradient(160deg,rgba(18,8,30,.78),rgba(8,4,16,.82))!important;border:1px solid rgba(var(--rgb),.45)!important;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 10px 40px rgba(0,0,0,.55),0 0 28px rgba(var(--rgb),.22)!important;backdrop-filter:blur(18px) saturate(160%)}
+html[data-zx=blue] .glass,html[data-zx=blue] .glass-card,html[data-zx=blue] .kpi,html[data-zx=blue] header,html[data-zx=blue] .login-card,html[data-zx=blue] .register-card,html[data-zx=blue] .card,html[data-zx=blue] #sidebar,html[data-zx=blue] aside{background:linear-gradient(160deg,rgba(6,16,36,.8),rgba(3,8,20,.85))!important}
+html[data-zx=fire] .glass,html[data-zx=fire] .glass-card,html[data-zx=fire] .kpi,html[data-zx=fire] header,html[data-zx=fire] .login-card,html[data-zx=fire] .register-card,html[data-zx=fire] .card,html[data-zx=fire] #sidebar,html[data-zx=fire] aside{background:linear-gradient(160deg,rgba(34,10,4,.8),rgba(14,4,2,.86))!important}
+.login-card,.register-card{animation:zxrise .9s cubic-bezier(.2,.8,.2,1) both,zxpulse 4s ease-in-out infinite .9s!important}
+@keyframes zxrise{from{opacity:0;transform:translateY(28px) scale(.96)}}
+@keyframes zxpulse{50%{box-shadow:0 10px 40px rgba(0,0,0,.55),0 0 46px rgba(var(--rgb),.45)}}
+.logo-text,.login-title,.register-title,.rgb-title,.page-title,.section-title,.sidebar-title,.license-key-rgb,.package-rgb{font-family:'Orbitron',sans-serif!important;background:linear-gradient(90deg,#fff,var(--a),var(--b),#fff)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;animation:zxshine 5s linear infinite!important;letter-spacing:.06em}
+@keyframes zxshine{to{background-position:250% 0}}
+.logo-box,.logo-inner,.logo-glow{background-image:url(assets/zerox-logo.png)!important;background-size:cover!important;background-position:center!important;border-radius:50%!important}
+.logo-border,.logo-glow{box-shadow:0 0 30px rgba(var(--rgb),.7)!important}
+.logo-inner img,.logo-container img{content:url(assets/zerox-logo.png);object-fit:cover}
+button,.btn,.btn-primary,input[type=submit],.sidebar-btn,.action-btn{font-family:'Rajdhani',sans-serif!important;font-weight:700;letter-spacing:.04em}
+.btn-primary,button[type=submit],input[type=submit],.login-btn,.register-btn{background:linear-gradient(120deg,var(--b),var(--a))!important;border:0!important;color:#fff!important;box-shadow:0 0 20px rgba(var(--rgb),.5)!important;transition:transform .15s,box-shadow .2s}
+.btn-primary:hover,button[type=submit]:hover,input[type=submit]:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(var(--rgb),.85)!important}
+.sidebar-btn{border:1px solid rgba(var(--rgb),.35)!important}
+.sidebar-btn:hover{background:rgba(var(--rgb),.22)!important;box-shadow:0 0 18px rgba(var(--rgb),.5)!important}
+input,select,textarea,.form-control{background:rgba(0,0,0,.45)!important;border:1px solid rgba(var(--rgb),.4)!important;color:#fff!important;border-radius:12px!important}
+input:focus,select:focus,textarea:focus,.form-control:focus{border-color:var(--a)!important;box-shadow:0 0 0 3px rgba(var(--rgb),.3)!important;outline:0}
+table th{background:rgba(var(--rgb),.2)!important;color:#fff!important;border-color:rgba(var(--rgb),.3)!important}
+table td{border-color:rgba(var(--rgb),.15)!important}
+a{color:var(--a)}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--a),var(--b));border-radius:9px}
+#zx-sw{position:fixed;right:14px;bottom:14px;z-index:99999;display:flex;gap:8px;padding:8px 10px;border-radius:30px;background:rgba(0,0,0,.65);border:1px solid rgba(var(--rgb),.5);backdrop-filter:blur(10px)}
+#zx-sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+#zx-sw button[data-t=purple]{background:linear-gradient(135deg,#c15bff,#7a2cff)}
+#zx-sw button[data-t=blue]{background:linear-gradient(135deg,#2cc4ff,#2f5bff)}
+#zx-sw button[data-t=fire]{background:linear-gradient(135deg,#ffb020,#ff2a1a)}
+#zx-sw button.on{border-color:#fff;box-shadow:0 0 12px #fff}
+@media(prefers-reduced-motion:reduce){html body::before,.login-card,.register-card,.logo-text,.login-title{animation:none!important}}
