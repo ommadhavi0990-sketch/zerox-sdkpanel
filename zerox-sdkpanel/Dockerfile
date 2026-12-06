@@ -11,6 +11,9 @@ ENV PORT=10000
 RUN sed -ri 's/Listen 80/Listen ${PORT}/' /etc/apache2/ports.conf \
  && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/' /etc/apache2/sites-available/000-default.conf
 
+# panel dates (expiry) are IST everywhere
+RUN echo "date.timezone=Asia/Kolkata" > "$PHP_INI_DIR/conf.d/zz-timezone.ini"
+
 COPY . /var/www/html/
 RUN chown -R www-data:www-data /var/www/html
 

@@ -8,14 +8,25 @@ $dbname     = getenv('DB_NAME') ?: '';
 $useSsl     = getenv('DB_SSL') !== '0'; // TiDB Cloud needs TLS
 
 mysqli_report(MYSQLI_REPORT_OFF);
-$conn = mysqli_init();
-if ($useSsl) {
-    mysqli_ssl_set($conn, null, null, '/etc/ssl/certs/ca-certificates.crt', null, null);
+
+// Cloud DBs (TiDB serverless etc.) can be slow on the first connect after idle.
+// Try up to 3 times with a bounded timeout so the API never hangs forever.
+$ok = false;
+$conn = null;
+for ($zx_try = 1; $zx_try <= 3 && !$ok; $zx_try++) {
+    $conn = mysqli_init();
+    mysqli_options($conn, MYSQLI_OPT_CONNECT_TIMEOUT, 8);
+    if ($useSsl) {
+        mysqli_ssl_set($conn, null, null, '/etc/ssl/certs/ca-certificates.crt', null, null);
+    }
+    $ok = @mysqli_real_connect($conn, $servername, $username, $password, $dbname, $port, null, $useSsl ? MYSQLI_CLIENT_SSL : 0);
+    if (!$ok) {
+        error_log('DB connect failed (try ' . $zx_try . '): ' . mysqli_connect_error());
+        if ($zx_try < 3) { usleep(300000); }
+    }
 }
-$ok = @mysqli_real_connect($conn, $servername, $username, $password, $dbname, $port, null, $useSsl ? MYSQLI_CLIENT_SSL : 0);
 
 if (!$ok) {
-    error_log('DB connect failed: ' . mysqli_connect_error());
     if (defined('ZX_API')) {
         while (ob_get_level() > 0) { ob_end_clean(); }
         header('Content-Type: application/json; charset=utf-8');

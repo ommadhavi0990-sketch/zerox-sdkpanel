@@ -25,6 +25,12 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 header('X-Content-Type-Options: nosniff');
 set_error_handler(function () { return true; });
 
+// ---------- fast ping (no DB) : act=ping ----------
+if (($_GET['act'] ?? $_POST['act'] ?? '') === 'ping') {
+    echo json_encode(['status' => 'success', 'server_mode' => 'online', 'message' => 'pong']);
+    exit;
+}
+
 function zx_out(array $data)
 {
     while (ob_get_level() > 0) { ob_end_clean(); }
@@ -41,7 +47,9 @@ function zx_err($reason, $mode = 'online')
 }
 
 // any fatal error -> still valid JSON
+$GLOBALS['zx_sent'] = false;
 register_shutdown_function(function () {
+    if (!empty($GLOBALS['zx_sent'])) { return; }   // answer already delivered - never append a 2nd body
     $e = error_get_last();
     if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
         zx_err('Server error. Try again later.');
@@ -94,11 +102,6 @@ if ($user_key === '') {
     zx_err('License key missing');
 }
 
-// which optional columns does this panel's licenses table have?
-$cols = [];
-$cr = $conn->query('SHOW COLUMNS FROM licenses');
-if ($cr) { while ($c = $cr->fetch_assoc()) { $cols[strtolower($c['Field'])] = true; } }
-
 // ---------- 3) license lookup ----------
 $stmt = $conn->prepare('SELECT * FROM licenses WHERE license_key = ? LIMIT 1');
 if (!$stmt) { zx_err('Server error. Try again later.'); }
@@ -122,6 +125,11 @@ if ((int)($lic['status'] ?? 0) !== 1) {
 $expiryOut = '';
 $expRaw = trim((string)($lic['expiry_date'] ?? ''));
 if ($expRaw !== '' && strpos($expRaw, '0000-00-00') !== 0) {
+    // The generate/edit forms store a DATE (e.g. 2026-12-31, or 2026-12-31 00:00:00 in a DATETIME column).
+    // That means "valid through the END of that day", not "expires at 00:00 of that day".
+    if (preg_match('/^\d{4}-\d{2}-\d{2}([ T]00:00(:00)?)?$/', $expRaw)) {
+        $expRaw = substr($expRaw, 0, 10) . ' 23:59:59';
+    }
     $ts = strtotime($expRaw);
     if ($ts === false) { zx_err('Invalid or expired license key'); }
     if ($ts < time())  { zx_err('Invalid or expired license key'); }
@@ -144,31 +152,54 @@ if ($pk) {
     $pk->close();
 }
 
-// ---------- 5) device check + upsert (devices) ----------
+// ---------- 5) device check (read only - fast) ----------
+$devRow = null;
 if ($device_id !== '') {
-    $dv = $conn->prepare('SELECT id, status, package_name FROM devices WHERE device_id = ? AND package_name = ? LIMIT 1');
-    $devRow = null;
+    $dv = $conn->prepare('SELECT id, status, package_name FROM devices WHERE device_id = ? LIMIT 1');
     if ($dv) {
-        $dv->bind_param('ss', $device_id, $package_name);
+        $dv->bind_param('s', $device_id);
         $dv->execute();
         $dr = $dv->get_result();
         $devRow = $dr ? $dr->fetch_assoc() : null;
         $dv->close();
     }
-    if (!$devRow) {   // table has UNIQUE(device_id) -> look it up by device only
-        $dv = $conn->prepare('SELECT id, status, package_name FROM devices WHERE device_id = ? LIMIT 1');
-        if ($dv) {
-            $dv->bind_param('s', $device_id);
-            $dv->execute();
-            $dr = $dv->get_result();
-            $devRow = $dr ? $dr->fetch_assoc() : null;
-            $dv->close();
-        }
-    }
     if ($devRow && strtolower((string)$devRow['status']) === 'blocked') {
         zx_err('Your device is blocked');
     }
+}
 
+// ---------- 6) SUCCESS ----------
+$toggleExpiry = array_key_exists('toggle_expiry', $lic) ? (int)$lic['toggle_expiry'] : ($expiryOut !== '' ? 1 : 0);
+$feature1     = array_key_exists('feature1', $lic) ? (int)$lic['feature1'] : 1;
+$feature2     = array_key_exists('feature2', $lic) ? (int)$lic['feature2'] : 1;
+
+$zx_body = json_encode([
+    'status'        => 'success',
+    'server_mode'   => 'online',
+    'message'       => 'Sdk Activated Successfully',
+    'expiry'        => $expiryOut,
+    'toggle_expiry' => $toggleExpiry,
+    'feature1'      => $feature1,
+    'feature2'      => $feature2
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+// Send the answer to the phone NOW, then do device/usage bookkeeping in the background,
+// so the app never waits on slow cloud-DB writes (this was a main cause of app-side timeouts).
+ignore_user_abort(true);
+while (ob_get_level() > 0) { ob_end_clean(); }
+header('Content-Type: application/json; charset=utf-8');
+header('Content-Length: ' . strlen($zx_body));
+header('Connection: close');
+echo $zx_body;
+$GLOBALS['zx_sent'] = true;
+if (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+} else {
+    @flush();
+}
+
+// ---------- 7) bookkeeping AFTER response (devices + activated_packages) ----------
+if ($device_id !== '') {
     if ($devRow) {
         $up = $conn->prepare("UPDATE devices SET package_name = ?, license_key = ?, ip_address = ?,
             connected_at = IF(status <> 'connected' OR connected_at IS NULL, NOW(), connected_at),
@@ -188,8 +219,6 @@ if ($device_id !== '') {
             $ins->close();
         }
     }
-
-    // usage tracking (activated_packages) - never allowed to break the response
     $ap = $conn->prepare('SELECT id FROM activated_packages WHERE license_id = ? AND package_name = ? AND device_id = ? LIMIT 1');
     if ($ap) {
         $ap->bind_param('iss', $licId, $package_name, $device_id);
@@ -206,21 +235,7 @@ if ($device_id !== '') {
         }
     }
 }
-
-// ---------- 6) SUCCESS ----------
-$toggleExpiry = isset($cols['toggle_expiry']) ? (int)$lic['toggle_expiry'] : ($expiryOut !== '' ? 1 : 0);
-$feature1     = isset($cols['feature1']) ? (int)$lic['feature1'] : 1;
-$feature2     = isset($cols['feature2']) ? (int)$lic['feature2'] : 1;
-
-zx_out([
-    'status'        => 'success',
-    'server_mode'   => 'online',
-    'message'       => 'Sdk Activated Successfully',
-    'expiry'        => $expiryOut,
-    'toggle_expiry' => $toggleExpiry,
-    'feature1'      => $feature1,
-    'feature2'      => $feature2
-]);
+exit;
 
 // =====================================================================
 // Welcome page (browser only)
