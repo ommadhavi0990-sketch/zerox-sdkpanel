@@ -238,8 +238,8 @@ function zx_welcome_page()
 <?php include __DIR__ . '/zx_head.php'; ?>
 <style>
 .zw{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 16px;gap:30px;text-align:center}
-.zw-logo{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 60px rgba(var(--rgb),.8);animation:zxfloat 4s ease-in-out infinite}
-.zw h1{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,7vw,3.8rem);letter-spacing:.12em;margin:0;background:linear-gradient(90deg,#fff,var(--a),var(--b),#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zxshine 6s linear infinite}
+.zw-logo{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 60px rgba(var(--rgb),.8)}
+.zw h1{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,7vw,3.8rem);letter-spacing:.12em;margin:0;background:linear-gradient(90deg,#fff,var(--a),var(--b),#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .zw p{color:rgba(255,255,255,.7);letter-spacing:.16em;margin:6px 0 0;font-size:1.1rem}
 .zw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;width:min(980px,100%)}
 .zw-card{padding:26px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(24,10,40,.8),rgba(8,3,16,.88));border:1px solid rgba(var(--rgb),.4);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 28px rgba(var(--rgb),.22);backdrop-filter:blur(16px);transition:.25s}
@@ -262,7 +262,7 @@ function zx_welcome_page()
   </div>
   <a class="zw-btn" href="login.php">OPEN PANEL</a>
 </div>
-<script src="assets/zx-theme.js?v=3"></script>
+<script src="assets/zx-theme.js?v=4"></script>
 </body>
 </html>
     <?php

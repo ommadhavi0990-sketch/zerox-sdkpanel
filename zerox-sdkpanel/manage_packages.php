@@ -171,6 +171,6 @@ document.addEventListener('click', function(e) {
 });
 </script>
 
-<script src="assets/zx-theme.js?v=3"></script>
+<script src="assets/zx-theme.js?v=4"></script>
 </body>
 </html>

@@ -155,7 +155,7 @@ if (!$is_owner) {
                 <i class="fas fa-arrow-left"></i> Back to Dashboard
             </a>
         </div>
-    <script src="assets/zx-theme.js?v=3"></script>
+    <script src="assets/zx-theme.js?v=4"></script>
 </body>
     </html>
     <?php
@@ -302,7 +302,6 @@ if ($result) {
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -1266,7 +1265,6 @@ if ($result) {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 
 <script>
 // Particles

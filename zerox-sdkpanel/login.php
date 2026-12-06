@@ -56,7 +56,6 @@ if (isset($_POST['login'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -493,6 +492,6 @@ if (isset($_SESSION['expiry_time']) && time() > $_SESSION['expiry_time']) {
     }
 </script>
 
-<script src="assets/zx-theme.js?v=3"></script>
+<script src="assets/zx-theme.js?v=4"></script>
 </body>
 </html>
